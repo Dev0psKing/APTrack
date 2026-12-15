@@ -390,6 +390,7 @@ export const promotionApplications = pgTable(
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
     decision: text("decision"),
     comment: text("comment"),
+    data: jsonb("data").notNull().default(sql`'{}'::jsonb`),
     decisionAt: timestamp("decision_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -443,6 +444,10 @@ export const promotionApplications = pgTable(
     check(
       "promotion_applications_comment_not_blank",
       sql.raw("comment is null or length(btrim(comment)) > 0"),
+    ),
+    check(
+      "promotion_applications_data_object",
+      sql.raw("jsonb_typeof(data) = 'object'"),
     ),
     index("promotion_applications_institution_idx").on(t.institutionId, t.status, t.stage),
     index("promotion_applications_policy_version_idx").on(t.policyVersionId),
