@@ -310,7 +310,7 @@ describe("ADR-003 audit naming and integrity", () => {
         /insert into public\.audit_action_types[\s\S]*?;/gi,
       )) {
         dbActions.push(
-          ...[...insertMatch[0].matchAll(/\('([a-z_.]+)'\s*,\s*'[^']*'\)/g)].map(
+          ...[...insertMatch[0].matchAll(/\('([a-z_.]+)'\s*,\s*'(?:[^']|'')*'\)/g)].map(
             (match) => match[1]!,
           ),
         );
@@ -318,7 +318,7 @@ describe("ADR-003 audit naming and integrity", () => {
     }
 
     expect(dbActions, "audit_action_types seed insert must exist").not.toHaveLength(0);
-    expect(uiActions).toHaveLength(15);
+    expect(uiActions).toHaveLength(20);
     expect(uiActions).toHaveLength(dbActions.length);
     expect([...uiActions].sort()).toEqual([...dbActions].sort());
   });
