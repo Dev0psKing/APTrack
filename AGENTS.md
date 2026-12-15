@@ -78,12 +78,15 @@ A file that does not match a row above is unowned. Stop and ask before creating 
 
 ## Branch strategy
 
-- Work happens on `feat/[agent]-[module]`, for example `feat/db-audit-chain`,
-  `feat/backend-policy-evaluator`, `feat/frontend-extraction-queue`, `feat/qa-vertical-slice`.
-- All feature branches target `develop`. Pull requests are squash-merged.
-- **No direct commits to `main`.** `main` receives release pull requests from `develop` only.
-- Rebase on `develop` before opening a PR. Do not merge `develop` into a feature branch.
-- One module per branch. A branch that touches two ownership areas is split before review.
+Agents commit and push directly to `develop` and `main`. No pull request is required anywhere in the
+pipeline.
+
+- Branches are named by intent: `feat/[agent]-[module]`, `chore/deps-<name>`, `contract/<name>`,
+  `fix/[module]`.
+- Work lands on `develop`. `main` moves only by **fast-forward** from `develop`, so `main` never
+  contains a commit that `develop` does not, and `develop` never lags `main`.
+- One module per commit. A commit that spans two ownership areas is split.
+- Feature branches are optional. When used, they are rebased on `develop`, never merged into it.
 
 ## Test commands
 
@@ -97,8 +100,9 @@ A file that does not match a row above is unowned. Stop and ask before creating 
 | `pnpm db:migrate` | Drizzle migrations applied to the local database. |
 | `pnpm db:seed` | Two tenants, staff, policies and extraction fixtures. |
 
-A PR is not reviewable until `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:db` and
-`pnpm test:e2e` pass locally or in CI.
+The gate for any push is `pnpm lint`, `pnpm typecheck` and `pnpm build`. The remaining commands are
+required once their suites exist. Today `test`, `test:db` and `test:e2e` cannot run, because the QA
+suites, the local database and Docker are all absent. That gap is tracked, not waived.
 
 ## Integration Owner
 
@@ -108,13 +112,23 @@ approval authority.
 
 The Integration Owner owns `package.json`, the lockfile, shared configuration and the contract files.
 
-## PR review requirement
+## Push policy
 
-- Every PR requires approval from the Integration Owner.
-- **No self-merge.** The author never approves or merges their own PR.
-- A PR description states: module, contract files read, tests run, and any contract gap encountered.
-- A PR that changes a contract file also requires explicit Team Lead approval and a `contract:` commit
-  prefix.
+Direct pushes to `develop` and `main` are permitted. The following rails are not optional and are not
+waived by urgency.
+
+1. **Gates before push.** `pnpm lint`, `pnpm typecheck` and `pnpm build` pass on the exact commit being
+   pushed. If a gate fails, the push does not happen.
+2. **Append-only `main`.** Never force-push, rebase, amend or reset `main`. Prefer a fast-forward.
+   When `main` already carries merge commits a fast-forward cannot absorb, land the change as an
+   ordinary merge commit. If neither is possible, stop and report the divergence.
+3. **Announce contract and dependency changes.** A commit touching `docs/**`, `AGENTS.md`,
+   `package.json`, a lockfile, `supabase/migrations/**`, `drizzle/**` or shared configuration carries
+   the `contract:` or `chore(deps):` prefix, and is described in the session before it is pushed with a
+   before and after summary. An objection stops the push. Announcement is not a merge gate; the push
+   proceeds when no objection is raised.
+4. **Synthetic data only.** A push that would add a service-role key, a real institutional document or a
+   real staff record stops, as invariant 5 requires.
 
 ## Dependency rule
 
