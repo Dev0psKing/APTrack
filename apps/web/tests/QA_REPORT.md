@@ -165,26 +165,26 @@ error is explicitly allowlisted for that test. There is no default allowlist (D1
 
 ### MVP pass criteria
 
-1. **All 8 steps without uncaught errors and zero console errors — Not met.** UI tests now run with
+1. **All 8 steps without uncaught errors and zero console errors: Not met.** UI tests now run with
    zero unexpected console errors and no default console allowlist (the app icon route removes the
    favicon 404; only the deliberate 500 theme-save test allowlists its own expected error). Steps 2-7
    still cannot complete their required persists against a database.
-2. **RLS prevents cross-tenant access at each step; pgTAP green — Not met.** RLS/audit/extraction/
+2. **RLS prevents cross-tenant access at each step; pgTAP green: Not met.** RLS/audit/extraction/
    storage/permissions SQL assertions pass under the local shim (164/164 RLS and permissions, 47/47
    audit, 84/84 extraction, 20/20 storage, 10/10 concurrency), but real Supabase pgTAP has not run
    and there are no request-path responses to verify tenant scoping.
-3. **Audit chain validates end to end for both tenants; tamper test reports `first_invalid_seq` —
+3. **Audit chain validates end to end for both tenants; tamper test reports `first_invalid_seq`:
    Partial / not met end to end.** `audit.test.sql` passes both tenants' valid chains and tamper
    `first_invalid_seq` checks (seq 2 payload, seq 3 previous hash), and structural concurrency checks
    pass, but there is no seeded app run or real two-connection concurrency proof.
-4. **Field confidence reflects extraction quality — Met at library/fixture level.** Clean yields all
+4. **Field confidence reflects extraction quality: Met at library/fixture level.** Clean yields all
    valid; messy yields mismatch + low confidence + unreadable outcomes; unreadable fixture is honest
    and non-cacheable. Not yet proven from a live extraction path.
-5. **Override reason recorded in audit trail with exact string — Not met end to end.** SQL extraction
+5. **Override reason recorded in audit trail with exact string: Not met end to end.** SQL extraction
    tests verify `extraction.overridden` audit behavior, and unit tests validate reasons, but the UI
    cannot submit a verification (no handler) and the demo audit log has no `extraction.overridden`
    event.
-6. **Playwright covers all 8 steps and passes against seeded local Supabase — Not met as written.**
+6. **Playwright covers all 8 steps and passes against seeded local Supabase: Not met as written.**
    `e2e/vertical-slice.spec.ts` covers all 8 steps and passes in 15 tests, but only against demo data
    in a production build, not a seeded local Supabase.
 
