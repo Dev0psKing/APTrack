@@ -13,9 +13,9 @@ requests:
 
 | Job | Steps | Why |
 |---|---|---|
-| `quality` | `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `node tests/coverage/run-policy-coverage.mjs`, upload policy coverage report/LCOV | TypeScript 7 type gate, oxlint with the Next.js plugin and warnings denied, 266 Vitest unit/contract tests, and the 100% policy-evaluator-only coverage gate. No ESLint or typescript-eslint is installed or invoked. |
+| `quality` | `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `node apps/web/tests/coverage/run-policy-coverage.mjs`, upload policy coverage report/LCOV | TypeScript 7 type gate, oxlint with the Next.js plugin and warnings denied, 266 Vitest unit/contract tests, and the 100% policy-evaluator-only coverage gate. No ESLint or typescript-eslint is installed or invoked. |
 | `database` | `pnpm exec supabase start`, `pnpm test:db`, `pnpm exec supabase stop` (`if: always()`) | Runs all pgTAP suites (`rls`, `permissions`, `audit`, `audit_concurrency`, `extraction`, `storage`) against a disposable local Supabase stack with real Postgres, auth/storage schemas and pgtap. |
-| `e2e` | `pnpm exec playwright install --with-deps chrome ffmpeg`, `pnpm build`, `pnpm test:e2e` with `APTRACK_E2E_VIDEO=1`, upload `test-results/` on failure | Builds the production app, runs all 15 Playwright tests with `forbidOnly: true`, and retains screenshots, traces and failure video for diagnosis. Uses system Chrome channel because `playwright.config.ts` selects `channel: "chrome"`. |
+| `e2e` | `pnpm --filter @aptrack/web exec playwright install --with-deps chrome ffmpeg`, `pnpm build`, `pnpm test:e2e` with `APTRACK_E2E_VIDEO=1`, upload `apps/web/test-results/` on failure | Builds the production app, runs all 15 Playwright tests with `forbidOnly: true`, and retains screenshots, traces and failure video for diagnosis. Uses system Chrome channel because `playwright.config.ts` selects `channel: "chrome"`. |
 
 ## Toolchain and guardrails
 
@@ -25,8 +25,9 @@ requests:
   ESLint or typescript-eslint dependency and none is added.
 - No workflow step uses test filters, grep, path exclusions, `continue-on-error`, or
   `--update-snapshots`. `forbidOnly: true` is set in `playwright.config.ts`; the Vitest config
-  discovers `src/**/*.test.ts` and `tests/**/*.test.ts` without ignored test paths. The test harness
-  rails in `tests/static-guards.test.ts` also reject focused, skipped, or todo test markers.
+  discovers `src/**/*.test.ts` and `tests/**/*.test.ts` under `apps/web` without ignored test paths.
+  The test harness rails in `apps/web/tests/static-guards.test.ts` also reject focused, skipped, or
+  todo test markers.
 - Playwright failure artefacts are uploaded on `failure()` only. The coverage report/LCOV and test
   output are uploaded for inspection.
 - The workflow keeps `permissions: contents: read`; no secrets or service-role keys are required or
@@ -57,9 +58,12 @@ requests:
   were unavailable. The CI `database` job uses the real Supabase stack and real pgtap; use it as the
   authoritative pgTAP gate and capture its output.
 - `playwright.config.ts` uses `channel: "chrome"` and production `next start` on port 3123. The
-  proposed `pnpm exec playwright install --with-deps chrome ffmpeg` step provisions Chrome and the
-  bundled ffmpeg needed for failure video; `APTRACK_E2E_VIDEO=1` turns video on. This install
-  command was not executable offline locally and should be confirmed on the first CI run.
+  proposed `pnpm --filter @aptrack/web exec playwright install --with-deps chrome ffmpeg` step
+  provisions Chrome and the bundled ffmpeg needed for failure video; `APTRACK_E2E_VIDEO=1` turns
+  video on. This install command was not executable offline locally and should be confirmed on the
+  first CI run.
+- The app and its test assets live in `apps/web`. Root `pnpm` scripts delegate to `@aptrack/web`;
+  coverage and Playwright artifact paths above are repository-root relative.
 - `actions/checkout`, `pnpm/action-setup`, `actions/setup-node`, and `actions/upload-artifact` are
   referenced by major tag in the proposal. The Integration Owner may prefer SHA-pinned actions when
   activating the workflow.

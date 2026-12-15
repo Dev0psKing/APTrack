@@ -184,6 +184,12 @@ settings:
 importers:
 
   .:
+    devDependencies:
+      supabase:
+        specifier: 3.6.0
+        version: 3.6.0
+
+  apps/web:
     dependencies:
       '@hookform/resolvers':
         specifier: 7.0.20
@@ -246,9 +252,6 @@ importers:
       postcss:
         specifier: 8.5.35
         version: 8.5.35
-      supabase:
-        specifier: 3.6.0
-        version: 3.6.0
       tailwindcss:
         specifier: 4.3.5
         version: 4.3.5

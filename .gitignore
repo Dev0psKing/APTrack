@@ -26,6 +26,8 @@ pnpm-debug.log*
 # Test and coverage
 coverage/
 .nyc_output/
+test-results/
+playwright-report/
 
 # Python
 __pycache__/

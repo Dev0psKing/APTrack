@@ -3,8 +3,11 @@
 - **Date:** 2026-12-15
 - **Owner:** QA & Integration Test Engineer
 - **Scope:** MVP vertical slice, contracts in `docs/**`, and the QA-owned test assets in
-  `supabase/tests/**` (validated, owned by DB Agent), `fixtures/**`, `tests/**`, `e2e/**`,
-  `playwright.config.ts`, and `vitest.config.ts`.
+  `supabase/tests/**` (validated, owned by DB Agent), `apps/web/fixtures/**`, `apps/web/tests/**`,
+  `apps/web/e2e/**`, `apps/web/playwright.config.ts`, and `apps/web/vitest.config.ts`.
+- **Layout note:** The Next.js app and QA assets live in `apps/web`. Paths such as `src/...`,
+  `tests/...`, `e2e/...` and app config files below are relative to `apps/web` unless prefixed with
+  `supabase/` or `docs/`. Root `pnpm` commands delegate to `@aptrack/web`.
 
 ## Verdict
 
@@ -29,7 +32,7 @@ been run because a Docker/Supabase stack is unavailable in this environment.
 | Typecheck | `pnpm typecheck` (`tsc --noEmit`, TypeScript 7.0.2) | **Pass** | Exit 0. |
 | Lint | `pnpm lint` (`oxlint --nextjs-plugin --deny-warnings .`, oxlint 1.98.0) | **Pass** | Passed on the final working tree; see "Gate log" below. |
 | Unit and contract tests | `pnpm test` (Vitest 5.1.2) | **Pass** | 12 files, **266 tests passed**, 0 failed, 0 pending. |
-| Policy evaluator coverage | `node tests/coverage/run-policy-coverage.mjs` | **Pass** | 8 tests, **100.00% line / branch / function** for `src/lib/policy/evaluate.ts` and `src/lib/policy/internal.ts` only. |
+| Policy evaluator coverage | `node apps/web/tests/coverage/run-policy-coverage.mjs` | **Pass** | 8 tests, **100.00% line / branch / function** for `src/lib/policy/evaluate.ts` and `src/lib/policy/internal.ts` only. |
 | Production build | `pnpm build` (Next.js 16.5.1) | **Pass** | `.next` produced; E2E runs against `next start -p 3123`. |
 | Playwright vertical slice | `pnpm test:e2e` | **Pass against demo data** | 15 tests passed on the final run, 0 failed, 0 skipped. This is a demo-data run, not a seeded-DB run. |
 | SQL validation, disposable Postgres | Local PG 18.4 cluster on port 55432 with a temporary pgTAP shim | **Pass under local shim** | `rls` 164/164, `permissions` 164/164, `audit` 47/47, `extraction` 84/84, `storage` 20/20, `audit_concurrency` 10/10 structural; 0 failed assertions. |
@@ -46,7 +49,7 @@ and observed results are:
 - `pnpm typecheck` -> exit 0.
 - `pnpm lint` -> exit 0.
 - `pnpm test` -> 12 files, 266 tests passed.
-- `node tests/coverage/run-policy-coverage.mjs` -> 8 tests, 100% policy coverage table.
+- `node apps/web/tests/coverage/run-policy-coverage.mjs` -> 8 tests, 100% policy coverage table.
 - `pnpm build` -> exit 0, routes built as dynamic; `/icon.svg` present.
 - `pnpm test:e2e` -> 15 passed, zero unexpected console errors; only the deliberate theme-save 500
   test explicitly allowlists its own expected server error.

@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
+const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 
 function toPosix(path: string): string {
   return path.split(sep).join("/");
@@ -26,6 +27,14 @@ function repoFile(...parts: string[]): string {
 
 function readRepoFile(...parts: string[]): string {
   return readFileSync(repoFile(...parts), "utf8");
+}
+
+function repoRootFile(...parts: string[]): string {
+  return join(REPO_ROOT, ...parts);
+}
+
+function readRepoRootFile(...parts: string[]): string {
+  return readFileSync(repoRootFile(...parts), "utf8");
 }
 
 const IGNORED_DIRECTORIES = new Set([
@@ -66,12 +75,13 @@ function lineOf(content: string, index: number): number {
 function offenders(
   files: string[],
   check: (file: string, content: string) => string[],
+  base: string = ROOT,
 ): string[] {
   const found: string[] = [];
   for (const file of files) {
     const content = readFileSync(file, "utf8");
     for (const item of check(file, content)) {
-      found.push(`${toPosix(relative(ROOT, file))}: ${item}`);
+      found.push(`${toPosix(relative(base, file))}: ${item}`);
     }
   }
   return found;
@@ -248,25 +258,29 @@ describe("ADR-003 audit naming and integrity", () => {
     const standalone = new RegExp(
       "\\b" + String.fromCharCode(73) + String.fromCharCode(76) + "\\b",
     );
-    const adr = toPosix(relative(ROOT, repoFile("docs", "architecture-decisions.md")));
-    const files = walkFiles(ROOT, textExtensions).filter((file) => {
-      if (toPosix(relative(ROOT, file)) === adr) return false;
+    const adr = toPosix(relative(REPO_ROOT, repoRootFile("docs", "architecture-decisions.md")));
+    const files = walkFiles(REPO_ROOT, textExtensions).filter((file) => {
+      if (toPosix(relative(REPO_ROOT, file)) === adr) return false;
       return statSync(file).size < 2_000_000;
     });
 
-    const found = offenders(files, (_file, content) => {
-      const hits: string[] = [];
-      let match: RegExpExecArray | null;
-      while ((match = phrase.exec(content)) !== null) {
-        hits.push(`line ${lineOf(content, match.index)}: superseded audit name`);
-      }
-      phrase.lastIndex = 0;
-      while ((match = standalone.exec(content)) !== null) {
-        hits.push(`line ${lineOf(content, match.index)}: standalone token`);
-      }
-      standalone.lastIndex = 0;
-      return hits;
-    });
+    const found = offenders(
+      files,
+      (_file, content) => {
+        const hits: string[] = [];
+        let match: RegExpExecArray | null;
+        while ((match = phrase.exec(content)) !== null) {
+          hits.push(`line ${lineOf(content, match.index)}: superseded audit name`);
+        }
+        phrase.lastIndex = 0;
+        while ((match = standalone.exec(content)) !== null) {
+          hits.push(`line ${lineOf(content, match.index)}: standalone token`);
+        }
+        standalone.lastIndex = 0;
+        return hits;
+      },
+      REPO_ROOT,
+    );
 
     expect(found, "the module is named Tamper-Evident Audit Log (ADR-003)").toEqual([]);
   });
@@ -285,13 +299,13 @@ describe("ADR-003 audit naming and integrity", () => {
     expect(unionMatch, "AuditAction union must exist in view-types.ts").not.toBeNull();
     const uiActions = [...unionMatch![1]!.matchAll(/"([a-z_.]+)"/g)].map((match) => match[1]!);
 
-    const migrationDirectory = repoFile("supabase", "migrations");
+    const migrationDirectory = repoRootFile("supabase", "migrations");
     const migrationFiles = readdirSync(migrationDirectory)
       .filter((file) => file.endsWith(".sql"))
       .sort();
     const dbActions: string[] = [];
     for (const migrationFile of migrationFiles) {
-      const migration = readRepoFile("supabase", "migrations", migrationFile);
+      const migration = readRepoRootFile("supabase", "migrations", migrationFile);
       for (const insertMatch of migration.matchAll(
         /insert into public\.audit_action_types[\s\S]*?;/gi,
       )) {
@@ -343,12 +357,15 @@ describe("test harness rails", () => {
       devDependencies: Record<string, string>;
       dependencies: Record<string, string>;
     };
+    const rootPkg = JSON.parse(readRepoRootFile("package.json")) as {
+      scripts: Record<string, string>;
+    };
 
     expect(pkg.scripts.lint).toBe("oxlint --nextjs-plugin --deny-warnings .");
     expect(pkg.scripts.typecheck).toBe("tsc --noEmit");
     expect(pkg.scripts.test).toBe("vitest run");
     expect(pkg.scripts["test:e2e"]).toBe("playwright test");
-    expect(pkg.scripts["test:db"]).toBe("supabase test db");
+    expect(rootPkg.scripts["test:db"]).toBe("supabase test db");
     expect(pkg.devDependencies).not.toHaveProperty("typescript-eslint");
     expect(pkg.devDependencies).not.toHaveProperty("eslint");
     expect(pkg.devDependencies).not.toHaveProperty("eslint-config-next");

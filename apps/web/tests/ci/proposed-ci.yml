@@ -47,7 +47,7 @@ jobs:
         run: pnpm test
 
       - name: Policy evaluator 100% coverage gate
-        run: node tests/coverage/run-policy-coverage.mjs
+        run: node apps/web/tests/coverage/run-policy-coverage.mjs
 
       - name: Upload policy coverage evidence
         if: always()
@@ -55,8 +55,8 @@ jobs:
         with:
           name: policy-coverage
           path: |
-            tests/coverage/policy-coverage.report.txt
-            tests/coverage/policy-coverage.lcov
+            apps/web/tests/coverage/policy-coverage.report.txt
+            apps/web/tests/coverage/policy-coverage.lcov
           if-no-files-found: error
           retention-days: 14
 
@@ -109,7 +109,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install Chrome and ffmpeg for Playwright
-        run: pnpm exec playwright install --with-deps chrome ffmpeg
+        run: pnpm --filter @aptrack/web exec playwright install --with-deps chrome ffmpeg
 
       - name: Build production application
         run: pnpm build
@@ -122,6 +122,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-failure-artifacts
-          path: test-results
+          path: apps/web/test-results
           if-no-files-found: warn
           retention-days: 14

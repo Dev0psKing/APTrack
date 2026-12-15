@@ -7,6 +7,8 @@
 # Owner on 2026-12-15: the pinned versions are the verified set, so an active
 # quarantine would block the approved dependency tree rather than protect it.
 # Review this list whenever a dependency is upgraded in a chore/deps-* PR.
+packages:
+  - "apps/*"
 minimumReleaseAgeExclude:
   - '@hookform/resolvers@7.0.20'
   - '@oxlint/binding-android-arm-eabi@1.98.0'

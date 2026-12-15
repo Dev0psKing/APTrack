@@ -8,50 +8,23 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "oxlint --nextjs-plugin --deny-warnings .",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:e2e": "playwright test",
+    "dev": "npm --prefix apps/web run dev",
+    "build": "npm --prefix apps/web run build",
+    "start": "npm --prefix apps/web run start",
+    "lint": "npm --prefix apps/web run lint",
+    "typecheck": "npm --prefix apps/web run typecheck",
+    "test": "npm --prefix apps/web run test",
+    "test:e2e": "npm --prefix apps/web run test:e2e",
     "test:db": "supabase test db",
     "db:migrate": "supabase migration up",
     "db:seed": "psql -f supabase/seed.sql"
   },
-  "dependencies": {
-    "@hookform/resolvers": "7.0.20",
-    "@supabase/ssr": "0.12.7",
-    "@supabase/supabase-js": "2.120.0",
-    "@tanstack/react-table": "9.3.1",
-    "drizzle-orm": "0.45.4",
-    "next": "16.5.1",
-    "postgres": "4.3.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "react-hook-form": "7.93.0",
-    "zod": "4.6.7"
-  },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
-    "@tailwindcss/postcss": "4.3.5",
-    "@types/node": "26.6.12",
-    "@types/react": "19.3.4",
-    "@types/react-dom": "19.3.0",
-    "dotenv": "18.0.10",
-    "drizzle-kit": "0.31.11",
-    "oxlint": "1.98.0",
-    "postcss": "8.5.35",
-    "supabase": "3.6.0",
-    "tailwindcss": "4.3.5",
-    "tsx": "4.23.16",
-    "typescript": "7.0.2",
-    "vite": "8.4.3",
-    "vitest": "5.1.2"
+    "supabase": "3.6.0"
   },
   "_versionVerification": {
     "verifiedAt": "2026-12-15",
     "method": "npm view <package> version for every entry, then npm install --package-lock-only with the full tree (clean resolve, zero peer errors).",
-    "notes": "typescript-eslint 8.76.0 declares typescript >=4.8.4 <6.1.0 and aborts at runtime on TypeScript 7.0.2, so it is not a dependency. Linting uses oxlint 1.98.0 with --nextjs-plugin, which parses TypeScript natively and needs no ESLint config file. Do not add typescript-eslint, eslint-config-next or ESLint until their TypeScript peer range includes 7.x. `supabase` is the CLI used by `pnpm test:db` (requires Docker); `postgres` is the driver used by drizzle-kit and seed scripts only."
+    "notes": "typescript-eslint 8.76.0 declares typescript >=4.8.4 <6.1.0 and aborts at runtime on TypeScript 7.0.2, so it is not a dependency. Linting uses oxlint 1.98.0 with --nextjs-plugin, which parses TypeScript natively and needs no ESLint config file. Do not add typescript-eslint, eslint-config-next or ESLint until their TypeScript peer range includes 7.x. `supabase` is the CLI used by `pnpm test:db` (requires Docker); app dependencies live in apps/web/package.json."
   }
 }

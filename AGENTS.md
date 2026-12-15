@@ -55,7 +55,7 @@ These files bind every agent. They are reviewed like code.
 | `docs/policy-format.md` | Policy JSON Schema, evaluator signature and determinism rules. |
 | `docs/ai-extraction-contract.md` | Staging table, confidence thresholds, verification and caching. |
 | `docs/mvp-acceptance-criteria.md` | The one vertical slice that defines done. |
-| `package.json` | Pinned dependency versions and the authoritative scripts. |
+| `package.json`, `apps/web/package.json` | Pinned dependency versions and the authoritative scripts. |
 
 ## File ownership map
 
@@ -63,15 +63,15 @@ These files bind every agent. They are reviewed like code.
 |---|---|---|
 | `supabase/migrations/**`, `supabase/functions/**`, `supabase/config.toml`, `supabase/config.jsonc`, `supabase/seed.sql`, `supabase/README.md`, `supabase/.gitignore` | DB Agent | Schema, RLS, grants, functions, triggers, seed SQL and local Supabase configuration. |
 | `supabase/tests/**` | QA Agent | pgTAP suites: RLS, permissions, audit. |
-| `fixtures/**` | QA Agent | Synthetic documents and pre-extracted JSON. Backend seed scripts read only. |
-| `drizzle/**`, `drizzle.config.ts`, `src/db/**` | DB Agent | Table DDL and type generation only. Never imported by request paths. |
-| `src/app/api/**`, `src/server/**`, `scripts/**` | Backend Agent | Route handlers, Server Actions, RPC wrappers, seed scripts. |
-| `src/lib/**` except `src/lib/theme.ts` and `src/lib/ui/**` | Backend Agent | Policy evaluator, extraction client, audit helpers, validation. |
-| `src/app/(app)/**`, `src/app/(auth)/**`, `src/components/**` | Frontend Agent | Screens, forms, tables, theme toggle. |
-| `src/lib/theme.ts`, `src/lib/ui/**`, `src/styles/**`, `src/app/layout.tsx` | Frontend Agent | Theme resolution, contrast clamping, design tokens. |
-| `e2e/**`, `tests/**`, `playwright.config.ts`, `vitest.config.ts` | QA Agent | Playwright slice, unit and integration tests. |
+| `apps/web/fixtures/**` | QA Agent | Synthetic documents and pre-extracted JSON. Backend seed scripts read only. |
+| `drizzle/**`, `apps/web/drizzle.config.ts`, `apps/web/src/db/**` | DB Agent | Table DDL and type generation only. Never imported by request paths. |
+| `apps/web/src/app/api/**`, `apps/web/src/server/**`, `scripts/**` | Backend Agent | Route handlers, Server Actions, RPC wrappers, seed scripts. |
+| `apps/web/src/lib/**` except `apps/web/src/lib/theme.ts` and `apps/web/src/lib/ui/**` | Backend Agent | Policy evaluator, extraction client, audit helpers, validation. |
+| `apps/web/src/app/(app)/**`, `apps/web/src/app/(auth)/**`, `apps/web/src/components/**` | Frontend Agent | Screens, forms, tables, theme toggle. |
+| `apps/web/src/lib/theme.ts`, `apps/web/src/lib/ui/**`, `apps/web/src/styles/**`, `apps/web/src/app/layout.tsx` | Frontend Agent | Theme resolution, contrast clamping, design tokens. |
+| `apps/web/e2e/**`, `apps/web/tests/**`, `apps/web/playwright.config.ts`, `apps/web/vitest.config.ts` | QA Agent | Playwright slice, unit and integration tests. |
 | `README.md`, `.gitignore`, `.gitattributes` | Integration Owner | Repository documentation and version-control configuration. |
-| `package.json`, `pnpm-lock.yaml`, `next.config.ts`, `tsconfig.json`, `postcss.config.mjs` | Integration Owner | Shared configuration. Agents request changes, they do not edit. |
+| `package.json`, `apps/web/package.json`, `apps/web/next-env.d.ts`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `apps/web/next.config.ts`, `apps/web/tsconfig.json`, `apps/web/postcss.config.mjs` | Integration Owner | Shared and workspace configuration. Agents request changes, they do not edit. |
 | `AGENTS.md`, `docs/**`, `.github/**` | Integration Owner | Contracts, CI, release process. |
 
 A file that does not match a row above is unowned. Stop and ask before creating it.
@@ -89,6 +89,9 @@ pipeline.
 - Feature branches are optional. When used, they are rebased on `develop`, never merged into it.
 
 ## Test commands
+
+Run these from the repository root. Root scripts delegate app commands to the `@aptrack/web`
+workspace package in `apps/web`.
 
 | Command | Proves |
 |---|---|
@@ -110,7 +113,8 @@ suites, the local database and Docker are all absent. That gap is tracked, not w
 Until a name is recorded, the Technical Architect is interim Integration Owner and holds the same
 approval authority.
 
-The Integration Owner owns `package.json`, the lockfile, shared configuration and the contract files.
+The Integration Owner owns `package.json`, `apps/web/package.json`, the lockfile, shared configuration
+and the contract files.
 
 ## Push policy
 
@@ -163,9 +167,10 @@ peer range includes 7.x. That decision is recorded in `package.json` under `_ver
 
 ## Status
 
-Repository initialised 2026-12-15. Contract set complete and accepted. Application scaffold not started.
-Week 1 creates the Next.js app, schema, RLS policies, audit chain and seed data. Gate: tenant A cannot
-read tenant B, and a tampered audit row fails verification.
+Repository initialised 2026-12-15. Contract set complete and accepted. The Next.js application and
+its QA assets live under `apps/web`; repository root holds the workspace configuration, contracts in
+`docs/` and Supabase assets in `supabase/`. Week 1 creates the schema, RLS policies, audit chain and
+seed data. Gate: tenant A cannot read tenant B, and a tampered audit row fails verification.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
