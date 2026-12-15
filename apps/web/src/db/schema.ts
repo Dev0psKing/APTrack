@@ -23,6 +23,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgSequence,
   pgTable,
   pgView,
@@ -232,6 +233,27 @@ export const staffQualifications = pgTable(
     verified: boolean("verified").notNull().default(false),
     verifiedBy: uuid("verified_by"),
     verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    level: integer("level").generatedAlwaysAs(
+      sql.raw(`case lower(btrim(award))
+        when 'certificate' then 0
+        when 'diploma' then 0
+        when 'bsc' then 1
+        when 'beng' then 1
+        when 'btech' then 1
+        when 'ba' then 1
+        when 'msc' then 2
+        when 'meng' then 2
+        when 'ma' then 2
+        when 'mba' then 2
+        when 'mphil' then 2
+        when 'phd' then 3
+        when 'dsc' then 3
+        when 'dba' then 3
+        when 'edd' then 3
+        else null
+      end`),
+    ),
+    verificationNote: text("verification_note"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -263,6 +285,14 @@ export const staffQualifications = pgTable(
     check(
       "staff_qualifications_verified_requires_actor",
       sql.raw("verified = (verified_by is not null)"),
+    ),
+    check(
+      "staff_qualifications_level_check",
+      sql.raw("level between 0 and 3"),
+    ),
+    check(
+      "staff_qualifications_verification_note_not_blank",
+      sql.raw("verification_note is null or length(btrim(verification_note)) > 0"),
     ),
     index("staff_qualifications_institution_idx").on(t.institutionId),
     index("staff_qualifications_staff_idx").on(t.staffId),
@@ -302,6 +332,173 @@ export const staffAppointments = pgTable(
     ),
     index("staff_appointments_institution_idx").on(t.institutionId),
     index("staff_appointments_staff_idx").on(t.staffId),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Programme intelligence (20261215_121000_programmes.sql)
+// ---------------------------------------------------------------------------
+
+export const programmeBenchmarks = pgTable(
+  "programme_benchmarks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    institutionId: uuid("institution_id").notNull(),
+    version: text("version").notNull(),
+    phdPctMin: numeric("phd_pct_min", { precision: 5, scale: 2 }).notNull(),
+    seniorLecturerRatioMin: numeric("senior_lecturer_ratio_min", {
+      precision: 5,
+      scale: 2,
+    }).notNull(),
+    sourceRef: jsonb("source_ref").notNull(),
+    // created_by references auth.users(id) ON DELETE RESTRICT in the migration.
+    createdBy: uuid("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      name: "programme_benchmarks_institution_id_fkey",
+      columns: [t.institutionId],
+      foreignColumns: [institutions.id],
+    }).onDelete("restrict"),
+    unique("programme_benchmarks_id_institution_unique").on(t.id, t.institutionId),
+    unique("programme_benchmarks_institution_version_unique").on(
+      t.institutionId,
+      t.version,
+    ),
+    check(
+      "programme_benchmarks_version_not_blank",
+      sql.raw("length(btrim(version)) > 0"),
+    ),
+    check(
+      "programme_benchmarks_phd_range",
+      sql.raw("phd_pct_min between 0 and 100"),
+    ),
+    check(
+      "programme_benchmarks_sl_range",
+      sql.raw("senior_lecturer_ratio_min between 0 and 100"),
+    ),
+    check(
+      "programme_benchmarks_source_ref_shape",
+      sql.raw(
+        "jsonb_typeof(source_ref) = 'object' and source_ref ? 'document' and source_ref ? 'version' and source_ref ? 'section' and source_ref ->> 'document' = 'SYNTHETIC-MVP-2026-12 - NOT REAL NUC CRITERIA'",
+      ),
+    ),
+    index("programme_benchmarks_institution_idx").on(t.institutionId),
+  ],
+);
+
+export const programmes = pgTable(
+  "programmes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    institutionId: uuid("institution_id").notNull(),
+    departmentId: uuid("department_id").notNull(),
+    code: text("code").notNull(),
+    name: text("name").notNull(),
+    level: text("level", { enum: ["undergraduate", "postgraduate"] }).notNull(),
+    currentBenchmarkVersionId: uuid("current_benchmark_version_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      name: "programmes_institution_id_fkey",
+      columns: [t.institutionId],
+      foreignColumns: [institutions.id],
+    }).onDelete("restrict"),
+    foreignKey({
+      name: "programmes_department_fk",
+      columns: [t.departmentId, t.institutionId],
+      foreignColumns: [departments.id, departments.institutionId],
+    }),
+    foreignKey({
+      name: "programmes_benchmark_fk",
+      columns: [t.currentBenchmarkVersionId, t.institutionId],
+      foreignColumns: [programmeBenchmarks.id, programmeBenchmarks.institutionId],
+    }),
+    unique("programmes_id_institution_unique").on(t.id, t.institutionId),
+    unique("programmes_institution_department_code_unique").on(
+      t.institutionId,
+      t.departmentId,
+      t.code,
+    ),
+    check("programmes_code_not_blank", sql.raw("length(btrim(code)) > 0")),
+    check("programmes_name_not_blank", sql.raw("length(btrim(name)) > 0")),
+    check(
+      "programmes_level_check",
+      sql.raw("level in ('undergraduate', 'postgraduate')"),
+    ),
+    index("programmes_institution_idx").on(t.institutionId),
+    index("programmes_department_idx").on(t.departmentId),
+    index("programmes_benchmark_idx").on(t.currentBenchmarkVersionId),
+  ],
+);
+
+export const staffProgrammeAssignments = pgTable(
+  "staff_programme_assignments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    institutionId: uuid("institution_id").notNull(),
+    staffId: uuid("staff_id").notNull(),
+    programmeId: uuid("programme_id").notNull(),
+    role: text("role", { enum: ["core", "adjunct", "visiting"] }).notNull(),
+    teachingLoad: numeric("teaching_load", { precision: 4, scale: 2 })
+      .notNull()
+      .default(sql`0`),
+    assignedAt: timestamp("assigned_at", { withTimezone: true }).notNull().defaultNow(),
+    // assigned_by and ended_by reference auth.users(id) ON DELETE RESTRICT in the migration.
+    assignedBy: uuid("assigned_by").notNull(),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    endedBy: uuid("ended_by"),
+    endReason: text("end_reason"),
+  },
+  (t) => [
+    foreignKey({
+      name: "staff_programme_assignments_institution_id_fkey",
+      columns: [t.institutionId],
+      foreignColumns: [institutions.id],
+    }).onDelete("restrict"),
+    foreignKey({
+      name: "staff_programme_assignments_staff_fk",
+      columns: [t.staffId, t.institutionId],
+      foreignColumns: [staffRecords.id, staffRecords.institutionId],
+    }),
+    foreignKey({
+      name: "staff_programme_assignments_programme_fk",
+      columns: [t.programmeId, t.institutionId],
+      foreignColumns: [programmes.id, programmes.institutionId],
+    }),
+    unique("staff_programme_assignments_id_institution_unique").on(
+      t.id,
+      t.institutionId,
+    ),
+    unique("staff_programme_assignments_unique").on(
+      t.staffId,
+      t.programmeId,
+      t.role,
+    ),
+    check(
+      "staff_programme_assignments_role_check",
+      sql.raw("role in ('core', 'adjunct', 'visiting')"),
+    ),
+    check(
+      "staff_programme_assignments_load_check",
+      sql.raw("teaching_load >= 0"),
+    ),
+    check(
+      "staff_programme_assignments_end_pair",
+      sql.raw("(ended_at is null) = (ended_by is null)"),
+    ),
+    check(
+      "staff_programme_assignments_end_reason",
+      sql.raw(
+        "ended_at is null or (end_reason is not null and length(btrim(end_reason)) > 0)",
+      ),
+    ),
+    index("staff_programme_assignments_institution_idx").on(t.institutionId),
+    index("staff_programme_assignments_staff_idx").on(t.staffId),
+    index("staff_programme_assignments_programme_idx").on(t.programmeId),
   ],
 );
 
@@ -736,6 +933,9 @@ export const schema = {
   staffRecords,
   staffQualifications,
   staffAppointments,
+  programmeBenchmarks,
+  programmes,
+  staffProgrammeAssignments,
   policyVersions,
   promotionApplications,
   documents,
