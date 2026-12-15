@@ -1,0 +1,127 @@
+name: APTrack CI (proposal)
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aptrack-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  APTRACK_E2E_VIDEO: "1"
+
+jobs:
+  quality:
+    name: Typecheck, lint, Vitest and policy coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Install pinned dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint with oxlint
+        run: pnpm lint
+
+      - name: Unit and contract tests with Vitest
+        run: pnpm test
+
+      - name: Policy evaluator 100% coverage gate
+        run: node tests/coverage/run-policy-coverage.mjs
+
+      - name: Upload policy coverage evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: policy-coverage
+          path: |
+            tests/coverage/policy-coverage.report.txt
+            tests/coverage/policy-coverage.lcov
+          if-no-files-found: error
+          retention-days: 14
+
+  database:
+    name: pgTAP suites on disposable local Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Install pinned dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Start disposable local Supabase stack
+        run: pnpm exec supabase start
+
+      - name: Run all pgTAP suites
+        run: pnpm test:db
+
+      - name: Stop local Supabase stack
+        if: always()
+        run: pnpm exec supabase stop
+
+  e2e:
+    name: Playwright vertical slice
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Install pinned dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chrome and ffmpeg for Playwright
+        run: pnpm exec playwright install --with-deps chrome ffmpeg
+
+      - name: Build production application
+        run: pnpm build
+
+      - name: Run Playwright vertical slice
+        run: pnpm test:e2e
+
+      - name: Upload Playwright failure artefacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-artifacts
+          path: test-results
+          if-no-files-found: warn
+          retention-days: 14

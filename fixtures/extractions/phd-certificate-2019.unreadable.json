@@ -1,0 +1,161 @@
+{
+  "documentType": "phd_certificate",
+  "fields": [
+    {
+      "fieldName": "staff.full_name",
+      "value": null,
+      "confidence": 0,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.2,
+        "y": 0.2,
+        "w": 0.4,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "staff.staff_id",
+      "value": null,
+      "confidence": 0,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.2,
+        "y": 0.25,
+        "w": 0.4,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "staff.date_of_birth",
+      "value": null,
+      "confidence": 0,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.2,
+        "y": 0.30000000000000004,
+        "w": 0.4,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "appointment.rank",
+      "value": null,
+      "confidence": 0,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.2,
+        "y": 0.35000000000000003,
+        "w": 0.4,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "appointment.start_date",
+      "value": null,
+      "confidence": 0,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.2,
+        "y": 0.4,
+        "w": 0.4,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "qualification.award",
+      "value": null,
+      "confidence": 0,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.2,
+        "y": 0.45,
+        "w": 0.4,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "qualification.institution",
+      "value": null,
+      "confidence": 0,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.2,
+        "y": 0.5,
+        "w": 0.4,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "qualification.year",
+      "value": null,
+      "confidence": 0,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.2,
+        "y": 0.55,
+        "w": 0.4,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "certificate.issue_date",
+      "value": null,
+      "confidence": 0,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.2,
+        "y": 0.6000000000000001,
+        "w": 0.4,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "certificate.serial",
+      "value": null,
+      "confidence": 0,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.2,
+        "y": 0.65,
+        "w": 0.4,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "publication.title",
+      "value": null,
+      "confidence": 0,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.2,
+        "y": 0.7,
+        "w": 0.4,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "publication.venue",
+      "value": null,
+      "confidence": 0,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.2,
+        "y": 0.75,
+        "w": 0.4,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "publication.year",
+      "value": null,
+      "confidence": 0,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.2,
+        "y": 0.8,
+        "w": 0.4,
+        "h": 0.035
+      }
+    }
+  ]
+}

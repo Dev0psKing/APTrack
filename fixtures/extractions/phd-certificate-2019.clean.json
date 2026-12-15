@@ -1,0 +1,161 @@
+{
+  "documentType": "phd_certificate",
+  "fields": [
+    {
+      "fieldName": "staff.full_name",
+      "value": "Chiamaka Eze",
+      "confidence": 0.98,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.21,
+        "y": 0.2,
+        "w": 0.34,
+        "h": 0.04
+      }
+    },
+    {
+      "fieldName": "staff.staff_id",
+      "value": "AUT/CS/0194",
+      "confidence": 0.95,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.21,
+        "y": 0.25,
+        "w": 0.26,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "staff.date_of_birth",
+      "value": "1988-04-12",
+      "confidence": 0.9,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.21,
+        "y": 0.295,
+        "w": 0.2,
+        "h": 0.03
+      }
+    },
+    {
+      "fieldName": "appointment.rank",
+      "value": "Lecturer",
+      "confidence": 0.91,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.21,
+        "y": 0.33,
+        "w": 0.24,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "appointment.start_date",
+      "value": "2019-09-02",
+      "confidence": 0.88,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.21,
+        "y": 0.37,
+        "w": 0.24,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "qualification.award",
+      "value": "Doctor of Philosophy",
+      "confidence": 0.94,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.21,
+        "y": 0.41,
+        "w": 0.42,
+        "h": 0.045
+      }
+    },
+    {
+      "fieldName": "qualification.institution",
+      "value": "Alheri University of Technology",
+      "confidence": 0.88,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.21,
+        "y": 0.46,
+        "w": 0.5,
+        "h": 0.04
+      }
+    },
+    {
+      "fieldName": "qualification.year",
+      "value": 2018,
+      "confidence": 0.86,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.62,
+        "y": 0.46,
+        "w": 0.11,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "certificate.issue_date",
+      "value": "2018-11-14",
+      "confidence": 0.92,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.22,
+        "y": 0.58,
+        "w": 0.22,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "certificate.serial",
+      "value": "AUT/PhD/2018/0417",
+      "confidence": 0.84,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.62,
+        "y": 0.58,
+        "w": 0.26,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "publication.title",
+      "value": "Synthetic doctoral thesis on distributed systems",
+      "confidence": 0.82,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.21,
+        "y": 0.67,
+        "w": 0.56,
+        "h": 0.04
+      }
+    },
+    {
+      "fieldName": "publication.venue",
+      "value": "Synthetic University Repository",
+      "confidence": 0.8,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.21,
+        "y": 0.72,
+        "w": 0.46,
+        "h": 0.035
+      }
+    },
+    {
+      "fieldName": "publication.year",
+      "value": 2018,
+      "confidence": 0.83,
+      "sourcePage": 1,
+      "sourceBbox": {
+        "x": 0.62,
+        "y": 0.72,
+        "w": 0.11,
+        "h": 0.03
+      }
+    }
+  ]
+}
