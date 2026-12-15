@@ -32,9 +32,9 @@
 --     demo preset, whose lowercase key and colour match DEMO_PRESETS in
 --     src/lib/theme.ts. Light mode is the default for both.
 --   * Departments, user_roles, staff_records, staff_qualifications and
---     staff_appointments. Seeded qualifications are unverified
---     (verified = false, verified_by = null) because no human verification
---     action occurred.
+--     staff_appointments. Every seeded qualification is unverified
+--     (verified = false, verified_by = null) except the single bounded
+--     exception below, because no human verification action occurred.
 --   * One active policy version per tenant with different thresholds.
 --     Tenant A stores the synthetic-demo-2026.1 document verbatim from
 --     docs/policy-format.md / src/lib/policy/demo.ts. Tenant B stores
@@ -50,18 +50,33 @@
 --     assigned validationStatus values matching src/lib/extraction/status.ts:
 --     one mismatch (M2: certificate.issue_date 2019-11-14 vs qualification.year
 --     2018), two low_confidence, four unreadable and six valid.
+--   * One synthetic programme benchmark (SYNTHETIC-MVP-2026-12), two
+--     programmes for Tenant A (CS in Computer Science, BA in Management) and
+--     two staff-programme assignments. The thresholds are invented for the
+--     demo, and source_ref states that they are not NUC criteria.
 --   * No storage.objects metadata (the upload API owns object bytes and
 --     metadata; inserting a fake row would not create a readable object) and
---     no audit_events (the audit chain records real user actions through the
---     SECURITY DEFINER functions; the institutions trigger creates the empty
---     genesis chain head for each tenant).
+--     exactly one audit event: the staff_qualification.seed_verified row
+--     required by docs/ai-extraction-contract.md. Every other audit event
+--     records a real user action through the SECURITY DEFINER functions; the
+--     institutions trigger creates the genesis chain head for each tenant.
+--
+-- Seed Data Verification Exception
+--   docs/ai-extraction-contract.md permits at most three pre-verified
+--   qualifications. This seed creates exactly one: a canonical 'PhD' for
+--   Musa Bello, verified by the Tenant A Central Admin at the fixed timestamp
+--   2026-12-15T00:00:00Z, labelled SYNTHETIC SEED - NOT REAL VERIFICATION and
+--   audited as staff_qualification.seed_verified. The long-form source rows
+--   stay unverified with level NULL.
 --
 -- Idempotency
 --   Fixed UUIDs all use the 5eed... prefix, distinct from every test fixture
 --   tenant/row id. Re-running the file updates the base configuration rows and
 --   leaves immutable history rows (policies, applications, documents,
---   extractions, qualifications, appointments) unchanged. The whole seed runs
---   in one transaction.
+--   extractions, qualifications, appointments) unchanged. The seed exception
+--   appends its audit event only when it inserts the qualification. Programme
+--   benchmarks are immutable, so a re-run uses ON CONFLICT DO NOTHING rather
+--   than DO UPDATE. The whole seed runs in one transaction.
 -- =============================================================================
 
 begin;
@@ -74,6 +89,7 @@ declare
   v_admin_b uuid;
   v_hod_b uuid;
   v_faculty_b uuid;
+  v_seed_qualification_id uuid;
 begin
   -- -------------------------------------------------------------------------
   -- Resolve the six demo auth accounts. Fail loudly if the local dev account
@@ -147,6 +163,7 @@ begin
     ('5eed0001-0000-4000-8000-000000000001', '5eed0000-0000-4000-8000-000000000001', 'CS', 'Computer Science'),
     ('5eed0001-0000-4000-8000-000000000002', '5eed0000-0000-4000-8000-000000000001', 'ME', 'Mechanical Engineering'),
     ('5eed0001-0000-4000-8000-000000000003', '5eed0000-0000-4000-8000-000000000001', 'EC', 'Economics'),
+    ('5eed0001-0000-4000-8000-000000000004', '5eed0000-0000-4000-8000-000000000001', 'MGT', 'Management'),
     ('5eed0002-0000-4000-8000-000000000001', '5eed0000-0000-4000-8000-000000000002', 'CS', 'Computer Science'),
     ('5eed0002-0000-4000-8000-000000000002', '5eed0000-0000-4000-8000-000000000002', 'IS', 'Information Systems')
   on conflict (id) do update
@@ -437,6 +454,141 @@ begin
       false, null, null
     )
   on conflict (id) do nothing;
+
+  -- -------------------------------------------------------------------------
+  -- Seed Data Verification Exception (docs/ai-extraction-contract.md)
+  --
+  -- Exactly one qualification is created pre-verified: a canonical PhD for
+  -- Musa Bello, so the accreditation dashboard has a countable doctorate.
+  -- verified_at is fixed, the label is unmistakable, and the actor is the
+  -- Tenant A Central Admin because canonical qualification writes are Central
+  -- Admin only. The audit event is appended only when this insert creates the
+  -- row, so a re-run neither duplicates the qualification nor the event.
+  -- -------------------------------------------------------------------------
+  insert into public.staff_qualifications (
+    id, institution_id, staff_id, award, institution_name, year,
+    verified, verified_by, verified_at, verification_note
+  )
+  values (
+    '5eed0007-0000-4000-8000-000000000004',
+    '5eed0000-0000-4000-8000-000000000001',
+    '5eed0005-0000-4000-8000-000000000001',
+    'PhD',
+    'Alheri University of Technology',
+    2011,
+    true,
+    v_admin_a,
+    '2026-12-15T00:00:00Z'::timestamptz,
+    'SYNTHETIC SEED - NOT REAL VERIFICATION'
+  )
+  on conflict (id) do nothing
+  returning id into v_seed_qualification_id;
+
+  if v_seed_qualification_id is not null then
+    perform public.append_audit_event(
+      '5eed0000-0000-4000-8000-000000000001',
+      v_admin_a,
+      'staff_qualification.seed_verified',
+      'staff_qualification',
+      v_seed_qualification_id,
+      jsonb_build_object(
+        'staff_id', '5eed0005-0000-4000-8000-000000000001',
+        'qualification_id', v_seed_qualification_id,
+        'award', 'PhD',
+        'level', 3,
+        'verified_by', v_admin_a,
+        'verification_note', 'SYNTHETIC SEED - NOT REAL VERIFICATION'
+      )
+    );
+  end if;
+
+  -- -------------------------------------------------------------------------
+  -- Programme intelligence (synthetic reference data)
+  --
+  -- The version and every threshold are invented for the demo. The source_ref
+  -- document label is enforced by programme_benchmarks_source_ref_shape and
+  -- states that these are not NUC criteria. Benchmarks are immutable, so the
+  -- conflict action is DO NOTHING: an existing version is never rewritten.
+  -- -------------------------------------------------------------------------
+  insert into public.programme_benchmarks (
+    id, institution_id, version, phd_pct_min, senior_lecturer_ratio_min,
+    source_ref, created_by
+  )
+  values (
+    '5eed000f-0000-4000-8000-000000000001',
+    '5eed0000-0000-4000-8000-000000000001',
+    'SYNTHETIC-MVP-2026-12',
+    60.00,
+    50.00,
+    jsonb_build_object(
+      'document', 'SYNTHETIC-MVP-2026-12 - NOT REAL NUC CRITERIA',
+      'version', 'SYNTHETIC-MVP-2026-12',
+      'section', 'Synthetic programme staffing thresholds'
+    ),
+    v_admin_a
+  )
+  on conflict do nothing;
+
+  insert into public.programmes (
+    id, institution_id, department_id, code, name, level,
+    current_benchmark_version_id
+  )
+  values
+    (
+      '5eed0010-0000-4000-8000-000000000001',
+      '5eed0000-0000-4000-8000-000000000001',
+      '5eed0001-0000-4000-8000-000000000001',
+      'CS',
+      'BSc Computer Science',
+      'undergraduate',
+      '5eed000f-0000-4000-8000-000000000001'
+    ),
+    (
+      '5eed0010-0000-4000-8000-000000000002',
+      '5eed0000-0000-4000-8000-000000000001',
+      '5eed0001-0000-4000-8000-000000000004',
+      'BA',
+      'BA Management',
+      'undergraduate',
+      '5eed000f-0000-4000-8000-000000000001'
+    )
+  on conflict (id) do update
+    set institution_id = excluded.institution_id,
+        department_id = excluded.department_id,
+        code = excluded.code,
+        name = excluded.name,
+        level = excluded.level,
+        current_benchmark_version_id = excluded.current_benchmark_version_id;
+
+  insert into public.staff_programme_assignments (
+    id, institution_id, staff_id, programme_id, role, teaching_load,
+    assigned_by
+  )
+  values
+    (
+      '5eed0011-0000-4000-8000-000000000001',
+      '5eed0000-0000-4000-8000-000000000001',
+      '5eed0005-0000-4000-8000-000000000001',
+      '5eed0010-0000-4000-8000-000000000001',
+      'core',
+      12.00,
+      v_hod_a
+    ),
+    (
+      '5eed0011-0000-4000-8000-000000000002',
+      '5eed0000-0000-4000-8000-000000000001',
+      '5eed0005-0000-4000-8000-000000000002',
+      '5eed0010-0000-4000-8000-000000000002',
+      'adjunct',
+      6.00,
+      v_admin_a
+    )
+  on conflict (staff_id, programme_id, role) do update
+    set teaching_load = excluded.teaching_load,
+        assigned_by = excluded.assigned_by,
+        ended_at = null,
+        ended_by = null,
+        end_reason = null;
 
   -- -------------------------------------------------------------------------
   -- Appointments
