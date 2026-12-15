@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./themes.css";
 
 /*
  * Token bridge. The values themselves live in `src/lib/theme.ts` (ADR-002) and
@@ -30,11 +31,19 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
   --color-chart-6: var(--chart-6);
+
+  /*
+   * Inter for operational text, JetBrains Mono for hashes and record keys
+   * only. Both stacks are declared in `themes.css`.
+   */
+  --font-sans: var(--app-font-sans);
+  --font-mono: var(--app-font-mono);
 }
 
 @layer base {
   html {
     color-scheme: light;
+    -webkit-text-size-adjust: 100%;
   }
 
   html[data-theme="dark"] {
@@ -44,16 +53,48 @@
   body {
     background-color: var(--bg);
     color: var(--text);
-    font-family:
-      ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
-      Arial, "Noto Sans", sans-serif;
+    font-family: var(--app-font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
+  /*
+   * One focus treatment for the whole product. The ring token is clamped
+   * against both --bg and --surface in `src/lib/theme.ts`, so it stays visible
+   * on either surface without a per-component override.
+   */
   :focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
+  }
+
+  /* Never remove the native affordance without replacing it. */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 24%, transparent);
+    color: var(--text);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Numbers in tables and totals must not jitter between renders. */
+  table {
+    font-variant-numeric: tabular-nums;
   }
 
   /*

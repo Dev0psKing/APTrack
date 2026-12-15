@@ -1,33 +1,25 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { cookies } from "next/headers";
 
-import { DEFAULT_BRAND, resolveTheme, toCssBlock, type ThemeMode } from "@/lib/theme";
+import { DEFAULT_BRAND, resolveTheme, toCssBlock } from "@/lib/theme";
+import { readThemeMode } from "@/lib/ui/theme-server";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "APTrack",
+  title: {
+    default: "APTrack",
+    template: "%s · APTrack",
+  },
   description:
     "Staff governance and accreditation readiness for Nigerian universities.",
 };
 
-const THEME_COOKIE = "theme";
-
-/**
- * ADR-002 decision 1: light is the default and the active mode is read from a
- * cookie on the server, so the first paint already has the right tokens. There
- * is no client-side theme fetch and therefore no flash of the wrong theme.
- */
-async function activeMode(): Promise<ThemeMode> {
-  const store = await cookies();
-  return store.get(THEME_COOKIE)?.value === "dark" ? "dark" : "light";
-}
-
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const mode = await activeMode();
+  const mode = await readThemeMode();
 
-  // Until the staff registry lands, no institution is connected, so the shell
-  // resolves against the neutral default rather than impersonating a tenant.
+  // Until the institution config lands in the request path, the shell resolves
+  // against the neutral default rather than impersonating a tenant. ADR-002
+  // decision 2 keeps the brand in the `institutions` row, not in a preset list.
   const brand = DEFAULT_BRAND;
   const light = resolveTheme(brand, "light");
   const dark = resolveTheme(brand, "dark");
