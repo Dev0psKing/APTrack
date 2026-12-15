@@ -16,8 +16,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:db": "supabase test db",
-    "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx scripts/seed.ts"
+    "db:migrate": "supabase migration up",
+    "db:seed": "psql -f supabase/seed.sql"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.20",

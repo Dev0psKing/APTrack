@@ -61,7 +61,7 @@ These files bind every agent. They are reviewed like code.
 
 | Path pattern | Owner | Notes |
 |---|---|---|
-| `supabase/migrations/**`, `supabase/config.toml` | DB Agent | Schema, RLS, grants, functions, triggers, seed SQL. |
+| `supabase/migrations/**`, `supabase/functions/**`, `supabase/config.toml`, `supabase/config.jsonc`, `supabase/seed.sql`, `supabase/README.md`, `supabase/.gitignore` | DB Agent | Schema, RLS, grants, functions, triggers, seed SQL and local Supabase configuration. |
 | `supabase/tests/**` | QA Agent | pgTAP suites: RLS, permissions, audit. |
 | `fixtures/**` | QA Agent | Synthetic documents and pre-extracted JSON. Backend seed scripts read only. |
 | `drizzle/**`, `drizzle.config.ts`, `src/db/**` | DB Agent | Table DDL and type generation only. Never imported by request paths. |
@@ -166,3 +166,21 @@ peer range includes 7.x. That decision is recorded in `package.json` under `_ver
 Repository initialised 2026-12-15. Contract set complete and accepted. Application scaffold not started.
 Week 1 creates the Next.js app, schema, RLS policies, audit chain and seed data. Gate: tenant A cannot
 read tenant B, and a tampered audit row fails verification.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
