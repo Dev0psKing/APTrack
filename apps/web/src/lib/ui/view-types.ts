@@ -38,7 +38,12 @@ export type AuditAction =
   | "application.returned"
   | "application.approved"
   | "policy_version.activated"
-  | "institution_config.updated";
+  | "institution_config.updated"
+  | "staff_programme.assigned"
+  | "staff_programme.unassigned"
+  | "programme_benchmark.created"
+  | "programme.benchmark_repointed"
+  | "staff_qualification.seed_verified";
 
 export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
   "staff_record.created": "Staff record created",
@@ -56,6 +61,11 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
   "application.approved": "Promotion approved",
   "policy_version.activated": "Policy version activated",
   "institution_config.updated": "Institution configuration updated",
+  "staff_programme.assigned": "Staff assigned to programme",
+  "staff_programme.unassigned": "Staff unassigned from programme",
+  "programme_benchmark.created": "Programme benchmark created",
+  "programme.benchmark_repointed": "Programme benchmark repointed",
+  "staff_qualification.seed_verified": "Seed qualification verified",
 };
 
 export type Rank = "Lecturer" | "Senior Lecturer";
