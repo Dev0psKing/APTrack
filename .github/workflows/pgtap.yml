@@ -1,0 +1,27 @@
+name: pgTAP Validation
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start local Postgres
+        run: pnpm exec supabase db start
+
+      - name: Apply migrations
+        run: pnpm exec supabase db push
+
+      - name: Run pgTAP suites
+        run: pnpm test:db
