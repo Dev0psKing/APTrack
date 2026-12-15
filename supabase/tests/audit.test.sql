@@ -258,13 +258,13 @@ select plan(47);
 -- ---------------------------------------------------------------------------
 select is(
   (select count(*)::int from public.audit_action_types),
-  14,
-  'audit_action_types enumerates the 14 ADR-003 actions'
+  15,
+  'audit_action_types enumerates the 15 ADR-003 actions'
 );
 
 select is(
   (select string_agg(action, ',' order by action) from public.audit_action_types),
-  'application.approved,application.created,application.hod_reviewed,application.returned,application.submitted,document.soft_deleted,document.uploaded,extraction.overridden,extraction.unreadable_confirmed,extraction.verified,institution_config.updated,policy_version.activated,staff_record.created,staff_record.updated',
+  'application.approved,application.created,application.draft_updated,application.hod_reviewed,application.returned,application.submitted,document.soft_deleted,document.uploaded,extraction.overridden,extraction.unreadable_confirmed,extraction.verified,institution_config.updated,policy_version.activated,staff_record.created,staff_record.updated',
   'audit_action_types exactly matches the enumerated ADR-003 vocabulary'
 );
 

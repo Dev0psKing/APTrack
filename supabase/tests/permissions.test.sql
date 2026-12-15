@@ -15,14 +15,6 @@
 --     fail the suite")
 --   docs/architecture-decisions.md  ADR-001, ADR-003 audit access rules
 --
--- Known blocker (reported, not hidden)
---   The matrix row `promotion_applications Update (draft)` grants draft edits
---   to all three roles, but the schema has no draft-update RPC or writable
---   draft columns and `authenticated` holds SELECT only. That triple is
---   encoded with kind 'blocked' so its three expected-Yes assertions fail
---   honestly rather than being weakened. The contract wins over the code; a
---   contract decision or a new audited function is required.
---
 -- Notes
 --   * Helpers are created in this rolled-back transaction and never ship.
 --   * Expected-No rows must produce a denial outcome (SQLSTATE 42501, zero
@@ -103,10 +95,6 @@ begin
 
   if not found then
     return 'blocked:no_handler';
-  end if;
-
-  if v_kind = 'blocked' then
-    return 'blocked:no_draft_update_path';
   end if;
 
   if v_sql is null then
@@ -412,8 +400,9 @@ insert into perm_handlers (resource, action, kind, sql_text, hod_sql, faculty_sq
   ('promotion_applications', 'Read', 'count',
    $sql$select count(*) from public.promotion_applications where institution_id = '11111111-1111-4111-8111-111111111111'::uuid$sql$,
    null, null, null),
-  ('promotion_applications', 'Update (draft)', 'blocked',
-   null, null, null, null),
+  ('promotion_applications', 'Update (draft)', 'command',
+   $sql$select public.update_promotion_draft('a6000000-0000-4000-8000-000000000001'::uuid, '{"statement":"Synthetic draft update"}'::jsonb)$sql$,
+   null, null, null),
   ('promotion_applications', 'Update (review)', 'command',
    $sql$select public.record_hod_review('a6000000-0000-4000-8000-000000000002'::uuid, 'recommend', 'Synthetic review comment')$sql$,
    null, null,
