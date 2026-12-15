@@ -83,8 +83,8 @@ pipeline.
 
 - Branches are named by intent: `feat/[agent]-[module]`, `chore/deps-<name>`, `contract/<name>`,
   `fix/[module]`.
-- Work lands on `develop`. `main` moves only by **fast-forward** from `develop`, so `main` never
-  contains a commit that `develop` does not, and `develop` never lags `main`.
+- Work lands on `develop`. `main` tracks `develop`: fast-forward when possible, an ordinary merge
+  commit when the branches have already diverged. `develop` never lags `main`.
 - One module per commit. A commit that spans two ownership areas is split.
 - Feature branches are optional. When used, they are rebased on `develop`, never merged into it.
 
@@ -106,7 +106,7 @@ suites, the local database and Docker are all absent. That gap is tracked, not w
 
 ## Integration Owner
 
-**Integration Owner: Team Lead.** The named individual is recorded before the first PR is opened.
+**Integration Owner: Team Lead.** The named individual is recorded before the first push to `main`.
 Until a name is recorded, the Technical Architect is interim Integration Owner and holds the same
 approval authority.
 
@@ -133,15 +133,15 @@ waived by urgency.
 ## Dependency rule
 
 - The lockfile is authoritative. CI runs `pnpm install --frozen-lockfile`.
-- No independent upgrades. Do not run `pnpm update`, `pnpm add` or `pnpm remove` on a feature branch.
-- Dependency changes happen only in a dedicated `chore/deps-<name>` PR approved by the Integration
-  Owner, with the reason and the verified version recorded.
+- No independent upgrades. Do not run `pnpm update`, `pnpm add` or `pnpm remove`.
+- Dependency changes land in a dedicated `chore(deps):` commit with the reason and the verified version
+  recorded, announced before the push.
 - Versions in `package.json` are exact. No `^` or `~` ranges.
 
 ## Communication
 
-- Contract changes require Team Lead approval **and** every agent notified in the PR description.
-- Announce a contract change in the same PR that updates the file, with a before/after summary.
+- Contract changes are announced before the push with a before/after summary, so any agent or human
+  can object. The announcement replaces the PR description, which no longer exists.
 - Blocked work is reported immediately with the exact question, not after a workaround is built.
 - Commit messages are imperative: `feat(db): add hash-chained audit append`, `fix(backend): scope
   extraction query by institution`.
