@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 486" width="1200" height="486" role="img" aria-labelledby="flow-title flow-desc">
+  <title id="flow-title">How a promotion moves through APTrack</title>
+  <desc id="flow-desc">Animated six-step workflow: capture evidence, extract with AI, verify by a human, evaluate policy deterministically, record a decision and prove the audit trail.</desc>
+  <defs>
+    <clipPath id="flow-frame">
+      <rect width="1200" height="486" rx="26"/>
+    </clipPath>
+    <linearGradient id="flow-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#081222"/>
+      <stop offset="0.6" stop-color="#0C1A30"/>
+      <stop offset="1" stop-color="#0F233D"/>
+    </linearGradient>
+    <pattern id="flow-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#8FB4E8" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+    <marker id="flow-arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#5EEAD4"/>
+    </marker>
+    <style>
+      .flow-path { stroke-dasharray: 5 6; animation: flow-dash 1.25s linear infinite; }
+      .halo { animation: flow-glow 3.6s ease-in-out infinite; }
+      .d1 { animation-delay: 0.5s; }
+      .d2 { animation-delay: 1s; }
+      .d3 { animation-delay: 1.5s; }
+      .d4 { animation-delay: 2s; }
+      .d5 { animation-delay: 2.5s; }
+      @keyframes flow-dash {
+        to { stroke-dashoffset: -22; }
+      }
+      @keyframes flow-glow {
+        0%, 100% { opacity: 0.35; }
+        50% { opacity: 0.85; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .flow-path, .halo { animation: none; }
+      }
+      text { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", Consolas, "Cascadia Mono", monospace; }
+    </style>
+  </defs>
+
+  <g clip-path="url(#flow-frame)">
+    <rect width="1200" height="486" fill="url(#flow-bg)"/>
+    <rect width="1200" height="486" fill="url(#flow-grid)"/>
+
+    <text x="60" y="44" font-size="11.5" font-weight="700" letter-spacing="2.4" fill="#5EEAD4">THE WORKFLOW</text>
+    <text x="60" y="82" font-size="28" font-weight="700" letter-spacing="-0.6" fill="#F8FAFC">How a promotion moves through APTrack</text>
+    <text x="60" y="106" font-size="13.5" fill="#9FB3CE">Six coordinated steps from evidence capture to a verifiable audit trail.</text>
+
+    <path class="flow-path" d="M392 198 H431" fill="none" stroke="#5EEAD4" stroke-width="2" marker-end="url(#flow-arrow)"/>
+    <path class="flow-path" d="M767 198 H806" fill="none" stroke="#5EEAD4" stroke-width="2" marker-end="url(#flow-arrow)"/>
+    <path class="flow-path" d="M975 266 V295" fill="none" stroke="#5EEAD4" stroke-width="2" marker-end="url(#flow-arrow)"/>
+    <path class="flow-path" d="M808 366 H769" fill="none" stroke="#5EEAD4" stroke-width="2" marker-end="url(#flow-arrow)"/>
+    <path class="flow-path" d="M433 366 H394" fill="none" stroke="#5EEAD4" stroke-width="2" marker-end="url(#flow-arrow)"/>
+
+    <g>
+      <rect x="60" y="132" width="330" height="132" rx="18" fill="#0F1B31" stroke="#263A5C"/>
+      <circle class="halo" cx="102" cy="174" r="30" fill="#2DD4BF" fill-opacity="0.08"/>
+      <circle cx="102" cy="174" r="20" fill="#2DD4BF" fill-opacity="0.13" stroke="#2DD4BF" stroke-opacity="0.38"/>
+      <path d="M102 183 V165 M95 172 L102 165 L109 172 M93 182 V186 H111 V182" fill="none" stroke="#5EEAD4" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="132" y="170" font-size="16.5" font-weight="700" fill="#EEF4FC">Capture evidence</text>
+      <text x="132" y="189" font-size="10" font-weight="700" letter-spacing="1.2" fill="#5EEAD4">FACULTY / HOD</text>
+      <text class="mono" x="370" y="166" font-size="11" fill="#5C7597" text-anchor="end">01</text>
+      <text x="82" y="216" font-size="13.2" fill="#B7C7DF">Opens a Lecturer to Senior Lecturer case,</text>
+      <text x="82" y="235" font-size="13.2" fill="#B7C7DF">sees the active policy criteria, and</text>
+      <text x="82" y="254" font-size="13.2" fill="#B7C7DF">attaches synthetic documents.</text>
+    </g>
+
+    <g>
+      <rect x="435" y="132" width="330" height="132" rx="18" fill="#0F1B31" stroke="#263A5C"/>
+      <circle class="halo d1" cx="477" cy="174" r="30" fill="#FBBF24" fill-opacity="0.08"/>
+      <circle cx="477" cy="174" r="20" fill="#FBBF24" fill-opacity="0.13" stroke="#FBBF24" stroke-opacity="0.38"/>
+      <path d="M469 165 H481 L487 171 V185 H469 Z M481 165 V171 H487 M473 177 H483 M473 181 H480" fill="none" stroke="#FDE68A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="507" y="170" font-size="16.5" font-weight="700" fill="#EEF4FC">Extract with care</text>
+      <text x="507" y="189" font-size="10" font-weight="700" letter-spacing="1.2" fill="#FBBF24">AI ADVISORY</text>
+      <text class="mono" x="745" y="166" font-size="11" fill="#5C7597" text-anchor="end">02</text>
+      <text x="457" y="216" font-size="13.2" fill="#B7C7DF">Model returns 13 fields with confidence</text>
+      <text x="457" y="235" font-size="13.2" fill="#B7C7DF">and source boxes. The server assigns</text>
+      <text x="457" y="254" font-size="13.2" fill="#B7C7DF">valid, low, unreadable or mismatch.</text>
+    </g>
+
+    <g>
+      <rect x="810" y="132" width="330" height="132" rx="18" fill="#0F1B31" stroke="#263A5C"/>
+      <circle class="halo d2" cx="852" cy="174" r="30" fill="#38BDF8" fill-opacity="0.08"/>
+      <circle cx="852" cy="174" r="20" fill="#38BDF8" fill-opacity="0.13" stroke="#38BDF8" stroke-opacity="0.38"/>
+      <path d="M844 176 L850 182 L861 168" fill="none" stroke="#7DD3FC" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="882" y="170" font-size="16.5" font-weight="700" fill="#EEF4FC">Verify by a human</text>
+      <text x="882" y="189" font-size="10" font-weight="700" letter-spacing="1.2" fill="#7DD3FC">CENTRAL ADMIN</text>
+      <text class="mono" x="1120" y="166" font-size="11" fill="#5C7597" text-anchor="end">03</text>
+      <text x="832" y="216" font-size="13.2" fill="#B7C7DF">Accepts, corrects or rejects each field</text>
+      <text x="832" y="235" font-size="13.2" fill="#B7C7DF">with a reason. The model value stays;</text>
+      <text x="832" y="254" font-size="13.2" fill="#B7C7DF">the override is additive evidence.</text>
+    </g>
+
+    <g>
+      <rect x="810" y="300" width="330" height="132" rx="18" fill="#0F1B31" stroke="#263A5C"/>
+      <circle class="halo d3" cx="852" cy="342" r="30" fill="#60A5FA" fill-opacity="0.08"/>
+      <circle cx="852" cy="342" r="20" fill="#60A5FA" fill-opacity="0.13" stroke="#60A5FA" stroke-opacity="0.38"/>
+      <path d="M844 335 H854 M844 341 H854 M844 347 H850 M856 348 L860 352 L867 344" fill="none" stroke="#93C5FD" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="882" y="338" font-size="16.5" font-weight="700" fill="#EEF4FC">Evaluate deterministically</text>
+      <text x="882" y="357" font-size="10" font-weight="700" letter-spacing="1.1" fill="#93C5FD">VERSIONED POLICY ENGINE</text>
+      <text class="mono" x="1120" y="334" font-size="11" fill="#5C7597" text-anchor="end">04</text>
+      <text x="832" y="384" font-size="13.2" fill="#B7C7DF">Pure policy checks years in rank,</text>
+      <text x="832" y="403" font-size="13.2" fill="#B7C7DF">qualification, publications and load.</text>
+      <text x="832" y="422" font-size="13.2" fill="#B7C7DF">No model output touches eligibility.</text>
+    </g>
+
+    <g>
+      <rect x="435" y="300" width="330" height="132" rx="18" fill="#0F1B31" stroke="#263A5C"/>
+      <circle class="halo d4" cx="477" cy="342" r="30" fill="#A78BFA" fill-opacity="0.08"/>
+      <circle cx="477" cy="342" r="20" fill="#A78BFA" fill-opacity="0.13" stroke="#A78BFA" stroke-opacity="0.38"/>
+      <path d="M469 335 H485 V349 H469 Z M473 331 H481 V335 H473 Z M473 341 H481 M473 345 H479" fill="none" stroke="#C4B5FD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="507" y="338" font-size="16.5" font-weight="700" fill="#EEF4FC">Record the decision</text>
+      <text x="507" y="357" font-size="10" font-weight="700" letter-spacing="1.1" fill="#C4B5FD">HOD + CENTRAL ADMIN</text>
+      <text class="mono" x="745" y="334" font-size="11" fill="#5C7597" text-anchor="end">05</text>
+      <text x="457" y="384" font-size="13.2" fill="#B7C7DF">Review with comments and timestamps.</text>
+      <text x="457" y="403" font-size="13.2" fill="#B7C7DF">Approval is terminal and pins the</text>
+      <text x="457" y="422" font-size="13.2" fill="#B7C7DF">exact policy version it was judged by.</text>
+    </g>
+
+    <g>
+      <rect x="60" y="300" width="330" height="132" rx="18" fill="#0F1B31" stroke="#263A5C"/>
+      <circle class="halo d5" cx="102" cy="342" r="30" fill="#34D399" fill-opacity="0.08"/>
+      <circle cx="102" cy="342" r="20" fill="#34D399" fill-opacity="0.13" stroke="#34D399" stroke-opacity="0.38"/>
+      <path d="M102 331 L112 335 V343 C112 349 106 353 102 355 C98 353 92 349 92 343 V335 Z M97 342 L101 346 L108 338" fill="none" stroke="#6EE7B7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="132" y="338" font-size="16.5" font-weight="700" fill="#EEF4FC">Prove the trail</text>
+      <text x="132" y="357" font-size="10" font-weight="700" letter-spacing="1.1" fill="#6EE7B7">TAMPER-EVIDENT AUDIT</text>
+      <text class="mono" x="370" y="334" font-size="11" fill="#5C7597" text-anchor="end">06</text>
+      <text x="82" y="384" font-size="13.2" fill="#B7C7DF">Every critical action appends to an</text>
+      <text x="82" y="403" font-size="13.2" fill="#B7C7DF">insert-only hash chain. Tampering</text>
+      <text x="82" y="422" font-size="13.2" fill="#B7C7DF">breaks verification from that row.</text>
+    </g>
+
+    <text x="600" y="464" font-size="12.5" fill="#8FA6C4" text-anchor="middle">One case, three roles, thirteen extracted fields, fifteen audited actions.</text>
+    <rect x="0.5" y="0.5" width="1199" height="485" rx="26" fill="none" stroke="#7DD3FC" stroke-opacity="0.14"/>
+  </g>
+</svg>

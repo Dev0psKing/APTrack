@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 592" width="1200" height="592" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">APTrack system architecture</title>
+  <desc id="arch-desc">Animated architecture diagram showing the browser experience, the Next.js application, the Supabase data plane and advisory AI extraction. Solid teal links exist today; dashed amber links are the planned request path.</desc>
+  <defs>
+    <clipPath id="arch-frame">
+      <rect width="1200" height="592" rx="26"/>
+    </clipPath>
+    <linearGradient id="arch-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#081222"/>
+      <stop offset="0.55" stop-color="#0C1A30"/>
+      <stop offset="1" stop-color="#102540"/>
+    </linearGradient>
+    <pattern id="arch-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#8FB4E8" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+    <marker id="arch-arrow-live" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#5EEAD4"/>
+    </marker>
+    <marker id="arch-arrow-plan" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#FBBF24"/>
+    </marker>
+    <style>
+      .live-flow { stroke-dasharray: 5 6; animation: arch-dash 1.25s linear infinite; }
+      .plan-flow { stroke-dasharray: 4 7; animation: arch-dash 1.7s linear infinite; }
+      .soft-pulse { animation: arch-pulse 4s ease-in-out infinite; }
+      @keyframes arch-dash {
+        to { stroke-dashoffset: -22; }
+      }
+      @keyframes arch-pulse {
+        0%, 100% { opacity: 0.45; }
+        50% { opacity: 0.9; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .live-flow, .plan-flow, .soft-pulse { animation: none; }
+      }
+      text { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: "JetBrains Mono", Consolas, "Cascadia Mono", monospace; }
+    </style>
+  </defs>
+
+  <g clip-path="url(#arch-frame)">
+    <rect width="1200" height="592" fill="url(#arch-bg)"/>
+    <rect width="1200" height="592" fill="url(#arch-grid)"/>
+
+    <text x="60" y="44" font-size="11.5" font-weight="700" letter-spacing="2.4" fill="#5EEAD4">ARCHITECTURE</text>
+    <text x="60" y="82" font-size="28" font-weight="700" letter-spacing="-0.6" fill="#F8FAFC">Boundaries that hold under pressure</text>
+    <text x="60" y="106" font-size="13.5" fill="#9FB3CE">One deployment, many institutions. The database enforces tenant isolation; the app never holds a second data path.</text>
+
+    <g>
+      <rect x="56" y="136" width="216" height="356" rx="18" fill="#0C172C" stroke="#223556"/>
+      <text x="74" y="162" font-size="10.5" font-weight="700" letter-spacing="1.9" fill="#7DD3FC">EXPERIENCE</text>
+      <text x="74" y="186" font-size="16.5" font-weight="700" fill="#EEF4FC">Browser</text>
+      <line x1="74" y1="202" x2="254" y2="202" stroke="#223556"/>
+
+      <rect x="70" y="216" width="188" height="58" rx="11" fill="#101F37" stroke="#28405F"/>
+      <text x="82" y="238" font-size="13.2" font-weight="600" fill="#E4EDF9">App Router screens</text>
+      <text x="82" y="256" font-size="11" fill="#94A8C4">Staff, cases, audit log</text>
+
+      <rect x="70" y="286" width="188" height="58" rx="11" fill="#101F37" stroke="#28405F"/>
+      <text x="82" y="308" font-size="13.2" font-weight="600" fill="#E4EDF9">Theme toggle</text>
+      <text x="82" y="326" font-size="11" fill="#94A8C4">Cookie, contrast, rollback</text>
+
+      <rect x="70" y="356" width="188" height="58" rx="11" fill="#101F37" stroke="#28405F"/>
+      <text x="82" y="378" font-size="13.2" font-weight="600" fill="#E4EDF9">Forms and dialogs</text>
+      <text x="82" y="396" font-size="11" fill="#94A8C4">Native dialog, validation</text>
+
+      <rect x="70" y="426" width="188" height="58" rx="11" fill="#101F37" stroke="#28405F"/>
+      <text x="82" y="448" font-size="13.2" font-weight="600" fill="#E4EDF9">Demo data adapter</text>
+      <text x="82" y="466" font-size="11" fill="#94A8C4">Synthetic, writes pending</text>
+    </g>
+
+    <g>
+      <rect x="306" y="136" width="278" height="356" rx="18" fill="#0C172C" stroke="#223556"/>
+      <text x="324" y="162" font-size="10.5" font-weight="700" letter-spacing="1.9" fill="#5EEAD4">APPLICATION</text>
+      <text x="324" y="186" font-size="16.5" font-weight="700" fill="#EEF4FC">Next.js 16 in apps/web</text>
+      <line x1="324" y1="202" x2="566" y2="202" stroke="#223556"/>
+
+      <rect x="320" y="216" width="250" height="58" rx="11" fill="#101F37" stroke="#28405F"/>
+      <text x="332" y="238" font-size="13.2" font-weight="600" fill="#E4EDF9">Server Components</text>
+      <text x="332" y="256" font-size="11" fill="#94A8C4">Read path pending, demo data today</text>
+
+      <rect x="320" y="286" width="250" height="58" rx="11" fill="#101F37" stroke="#F59E0B" stroke-opacity="0.55" stroke-dasharray="5 5"/>
+      <text x="332" y="308" font-size="13.2" font-weight="600" fill="#E4EDF9">Server Actions + routes</text>
+      <text x="332" y="326" font-size="11" fill="#CBB98E">Auth, uploads, decisions: planned</text>
+
+      <rect x="320" y="356" width="250" height="58" rx="11" fill="#101F37" stroke="#28405F"/>
+      <text x="332" y="378" font-size="13.2" font-weight="600" fill="#E4EDF9">Policy evaluator</text>
+      <text x="332" y="396" font-size="11" fill="#94A8C4">Pure, deterministic, versioned</text>
+
+      <rect x="320" y="426" width="250" height="58" rx="11" fill="#101F37" stroke="#28405F"/>
+      <text x="332" y="448" font-size="13.2" font-weight="600" fill="#E4EDF9">Extraction libraries</text>
+      <text x="332" y="466" font-size="11" fill="#94A8C4">Rules, status, cache, verification</text>
+    </g>
+
+    <g>
+      <rect x="618" y="136" width="264" height="356" rx="18" fill="#0C172C" stroke="#223556"/>
+      <text x="636" y="162" font-size="10.5" font-weight="700" letter-spacing="1.9" fill="#C4B5FD">DATA PLANE</text>
+      <text x="636" y="186" font-size="16.5" font-weight="700" fill="#EEF4FC">Supabase / PostgreSQL</text>
+      <line x1="636" y1="202" x2="864" y2="202" stroke="#223556"/>
+
+      <rect x="632" y="216" width="236" height="58" rx="11" fill="#101F37" stroke="#28405F"/>
+      <text x="644" y="238" font-size="13.2" font-weight="600" fill="#E4EDF9">Auth + JWT claims</text>
+      <text x="644" y="256" font-size="11" fill="#94A8C4">institution_id, role and department</text>
+
+      <rect x="632" y="286" width="236" height="58" rx="11" fill="#101F37" stroke="#28405F"/>
+      <text x="644" y="308" font-size="13.2" font-weight="600" fill="#E4EDF9">PostgREST + RLS</text>
+      <text x="644" y="326" font-size="11" fill="#94A8C4">Single schema, forced policies</text>
+
+      <rect x="632" y="356" width="236" height="58" rx="11" fill="#101F37" stroke="#28405F"/>
+      <text x="644" y="378" font-size="13.2" font-weight="600" fill="#E4EDF9">Private Storage bucket</text>
+      <text x="644" y="396" font-size="11" fill="#94A8C4">Tenant-scoped path, signed URLs</text>
+
+      <rect x="632" y="426" width="236" height="58" rx="11" fill="#101F37" stroke="#28405F"/>
+      <text x="644" y="448" font-size="13.2" font-weight="600" fill="#E4EDF9">Postgres RPCs + audit</text>
+      <text x="644" y="466" font-size="11" fill="#94A8C4">Hash chain, 15 action types</text>
+    </g>
+
+    <g>
+      <rect x="916" y="136" width="228" height="356" rx="18" fill="#0C172C" stroke="#223556"/>
+      <text x="934" y="162" font-size="10.5" font-weight="700" letter-spacing="1.9" fill="#FBBF24">INTELLIGENCE</text>
+      <text x="934" y="186" font-size="16.5" font-weight="700" fill="#EEF4FC">AI extraction, advisory</text>
+      <line x1="934" y1="202" x2="1126" y2="202" stroke="#223556"/>
+
+      <rect x="930" y="216" width="200" height="58" rx="11" fill="#101F37" stroke="#28405F"/>
+      <text x="942" y="238" font-size="13.2" font-weight="600" fill="#E4EDF9">Model output</text>
+      <text x="942" y="256" font-size="11" fill="#94A8C4">13 fields, confidence, bbox</text>
+
+      <rect x="930" y="286" width="200" height="58" rx="11" fill="#101F37" stroke="#28405F"/>
+      <text x="942" y="308" font-size="13.2" font-weight="600" fill="#E4EDF9">Staging only</text>
+      <text class="mono" x="942" y="326" font-size="10.2" fill="#94A8C4">document_extractions</text>
+
+      <rect x="930" y="356" width="200" height="58" rx="11" fill="#101F37" stroke="#28405F"/>
+      <text x="942" y="378" font-size="13.2" font-weight="600" fill="#E4EDF9">Cache by file hash</text>
+      <text x="942" y="396" font-size="11" fill="#94A8C4">Institution + prompt version</text>
+
+      <rect x="930" y="426" width="200" height="58" rx="11" fill="#101F37" stroke="#F59E0B" stroke-opacity="0.55" stroke-dasharray="5 5"/>
+      <text x="942" y="448" font-size="13.2" font-weight="600" fill="#E4EDF9">Provider client</text>
+      <text x="942" y="466" font-size="11" fill="#CBB98E">Fixtures today, client pending</text>
+    </g>
+
+    <path class="live-flow" d="M274 320 H302" fill="none" stroke="#5EEAD4" stroke-width="2" marker-end="url(#arch-arrow-live)"/>
+    <path class="plan-flow" d="M586 320 H614" fill="none" stroke="#FBBF24" stroke-width="2" marker-end="url(#arch-arrow-plan)"/>
+    <path class="plan-flow" d="M884 320 H912" fill="none" stroke="#FBBF24" stroke-width="2" marker-end="url(#arch-arrow-plan)"/>
+
+    <line x1="60" y1="510" x2="1140" y2="510" stroke="#223858"/>
+    <line x1="60" y1="540" x2="102" y2="540" stroke="#5EEAD4" stroke-width="2.2"/>
+    <circle class="soft-pulse" cx="102" cy="540" r="4" fill="#5EEAD4"/>
+    <text x="116" y="544" font-size="12.5" fill="#B7C7DF">in the repository today</text>
+
+    <line x1="290" y1="540" x2="332" y2="540" stroke="#FBBF24" stroke-width="2.2" stroke-dasharray="5 6"/>
+    <circle class="soft-pulse" cx="332" cy="540" r="4" fill="#FBBF24"/>
+    <text x="346" y="544" font-size="12.5" fill="#B7C7DF">planned request path</text>
+
+    <text x="1140" y="544" font-size="12.5" fill="#7F95B4" text-anchor="end">Synthetic data only</text>
+
+    <text x="60" y="574" font-size="12.5" fill="#8FA6C4">AI is advisory only  /  Deterministic policy  /  Insert-only hash-chained audit  /  institution_id + RLS  /  Synthetic data</text>
+    <rect x="0.5" y="0.5" width="1199" height="591" rx="26" fill="none" stroke="#7DD3FC" stroke-opacity="0.14"/>
+  </g>
+</svg>
