@@ -322,6 +322,7 @@ scoped reader would compute `lag()` over a partial sequence and report false mis
 | `extraction.overridden` | One or more extracted fields are corrected or rejected. |
 | `extraction.unreadable_confirmed` | A human confirms the document cannot be read. |
 | `application.created` | A draft application is created. |
+| `application.draft_updated` | A draft application's editable payload is updated. |
 | `application.submitted` | An application leaves `draft`. |
 | `application.hod_reviewed` | The Head of Department records a review. |
 | `application.returned` | An application is returned to the applicant. |

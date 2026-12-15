@@ -44,7 +44,7 @@ Claims are written only by the Supabase custom access token hook. No client can 
 | `staff_records` | Delete | No | No | No | No role has DELETE. A record is closed with `end_date`, never removed. |
 | `promotion_applications` | Create | Yes (dept) | Yes (own) | Yes (inst) | Faculty creates own application. HoD creates on behalf of department staff. |
 | `promotion_applications` | Read | Yes (dept) | Yes (own) | Yes (inst) | Faculty cannot read another applicant's case. |
-| `promotion_applications` | Update (draft) | Yes (dept) | Yes (own) | Yes (inst) | Only while `status = 'draft'`. Submitted applications are immutable except review fields. |
+| `promotion_applications` | Update (draft) | Yes (dept) | Yes (own) | Yes (inst) | Only while `status = 'draft'`. Calls `update_promotion_draft()` to replace the `data` JSON object. Audited as `application.draft_updated`. Submitted applications are immutable except review fields. |
 | `promotion_applications` | Update (review) | Yes (dept) | No | Yes (inst) | Only `decision`, `comment`, `stage`. HoD only while `status = 'submitted'` and `stage = 'hod_review'`. In the MVP slice the HoD submission advances the stage to `central_review`. |
 | `promotion_applications` | Submit | Yes (dept) | Yes (own) | No | Central Admin approves; it does not submit. Audited as `application.submitted`. |
 | `promotion_applications` | Approve | No | No | Yes (inst) | Terminal decision. Calls `approve_promotion_application()`. Audited as `application.approved`. |
