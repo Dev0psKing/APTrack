@@ -1,0 +1,223 @@
+/*
+ * themes.css — structural layer.
+ *
+ * Brand colours are resolved server-side in `src/lib/theme.ts` (ADR-002) and
+ * emitted as `:root[data-theme="..."]` blocks by `src/app/layout.tsx`. Nothing
+ * here may declare a brand colour, and no component may declare one either.
+ *
+ * This file owns what is not a brand colour: type stacks, radii, elevation,
+ * motion and the native <dialog> skin used by dialogs and slide-overs.
+ *
+ * The only colour literals in the repository outside `src/lib/theme.ts` are the
+ * modal scrim and the shadow opacity layers below. They are structural
+ * overlays, not tenant branding, and they are never used in component markup.
+ */
+
+/*
+ * Inter carries all operational text; JetBrains Mono is reserved for hashes,
+ * identifiers and record keys. Both are declared with `local()` sources only,
+ * so the design uses the installed build when present and falls back to the
+ * platform stack otherwise. No network fetch, therefore no flash of fallback
+ * text on a cold build and no build-time dependency on a font CDN.
+ */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src:
+    local("Inter Variable"),
+    local("Inter var"),
+    local("Inter");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src:
+    local("JetBrains Mono Variable"),
+    local("JetBrains Mono");
+}
+
+:root {
+  --app-font-sans:
+    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --app-font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, "Cascadia Mono", "SF Mono",
+    Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Restrained geometry. Governance interfaces read better with small radii. */
+  --ui-radius-sm: 3px;
+  --ui-radius-md: 6px;
+  --ui-radius-lg: 8px;
+
+  /* Elevation is used only for overlays. Cards get a border, not a shadow. */
+  --ui-shadow-overlay: 0 24px 64px rgb(0 0 0 / 0.22);
+  --ui-scrim: rgb(0 0 0 / 0.45);
+
+  --ui-dur-fast: 120ms;
+  --ui-dur-base: 180ms;
+  --ui-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Height of the top bar, shared by sticky elements in the app shell. */
+  --ui-topbar-height: 3.5rem;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Native modal dialogs                                                      */
+/*                                                                          */
+/* Built on <dialog> + showModal(): the platform supplies the top layer, the  */
+/* inert background, Escape handling, the focus trap and focus restoration.   */
+/* This file only supplies the skin.                                         */
+/* ------------------------------------------------------------------------- */
+
+dialog.ui-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(34rem, calc(100vw - 2rem));
+  /* The UA caps dialogs at calc(100% - 6px - 2em); the width rules above
+     already account for the viewport, and the sheet must reach the edge. */
+  max-width: none;
+  max-height: calc(100dvh - 4rem);
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--ui-shadow-overlay);
+}
+
+dialog.ui-dialog::backdrop {
+  background: var(--ui-scrim);
+}
+
+/* Wide modal: flag resolution needs the source preview beside the field list. */
+dialog.ui-dialog[data-size="wide"] {
+  width: min(58rem, calc(100vw - 2rem));
+}
+
+/* Slide-over: the dossier and the flag-resolution surface. */
+dialog.ui-dialog[data-variant="sheet"] {
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(38rem, 100vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.ui-dialog[open] {
+    animation: ui-dialog-in var(--ui-dur-base) var(--ui-ease-out);
+  }
+
+  dialog.ui-dialog[data-variant="sheet"][open] {
+    animation: ui-sheet-in var(--ui-dur-base) var(--ui-ease-out);
+  }
+}
+
+@keyframes ui-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ui-sheet-in {
+  from {
+    opacity: 0.4;
+    transform: translateX(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Shared surfaces                                                           */
+/* ------------------------------------------------------------------------- */
+
+/*
+ * Hash and identifier columns. Tabular figures keep a chain of 64-character
+ * digests aligned so a reader can compare two rows by eye before hovering.
+ */
+.ui-hash {
+  font-family: var(--app-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+/* Dense data tables: 13px operational type, 1px rules, no zebra striping. */
+.ui-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.ui-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+
+.ui-table tbody tr + tr td {
+  border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Motion preference                                                         */
+/* ------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Scroll-into-view after navigation must not animate either. */
+  html {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Print                                                                      */
+/*                                                                            */
+/* The root layout re-emits the light token set under @media print, so a dark  */
+/* session still prints a legible document. Overlays are closed before print  */
+/* by the shell; they must never straddle a page break.                       */
+/* ------------------------------------------------------------------------- */
+
+@media print {
+  dialog.ui-dialog,
+  .ui-no-print {
+    display: none !important;
+  }
+}
