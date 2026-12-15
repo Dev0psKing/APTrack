@@ -17,7 +17,7 @@ import { Spinner } from "@/components/ui/spinner";
  *
  * The action is injected, not imported: authentication is a Backend
  * deliverable, and this component must not invent a session. Validation is
- * local and written to be actionable — it says what to check, not that the
+ * local and written to be actionable: it says what to check, not that the
  * input is "invalid".
  */
 const schema = z.object({

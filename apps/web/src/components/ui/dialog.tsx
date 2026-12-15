@@ -24,7 +24,7 @@ export interface DialogProps {
  * Modal surface built on the native `<dialog>` element.
  *
  * `showModal()` gives us the top layer, an inert background, Escape handling,
- * a real focus trap and focus restoration to the trigger — behaviour that is
+ * a real focus trap and focus restoration to the trigger, behaviour that is
  * easy to get subtly wrong when written by hand. The skin lives in
  * `src/styles/themes.css`; this component only owns the lifecycle.
  *

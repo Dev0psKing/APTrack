@@ -51,7 +51,7 @@ function filterLabel(value: StatusFilter): string {
  *
  * Filtering happens over rows the reader already received, so it can only
  * narrow a permitted set. Which application a role may see is decided by RLS
- * from `institution_id`, `department_id` and applicant id — never here.
+ * from `institution_id`, `department_id` and applicant id, never here.
  *
  * `returned` rows keep their reference: a resubmission reuses the same
  * application, it does not open a second one.

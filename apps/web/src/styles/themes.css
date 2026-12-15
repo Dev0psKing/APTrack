@@ -1,5 +1,5 @@
 /*
- * themes.css — structural layer.
+ * themes.css: structural layer.
  *
  * Brand colours are resolved server-side in `src/lib/theme.ts` (ADR-002) and
  * emitted as `:root[data-theme="..."]` blocks by `src/app/layout.tsx`. Nothing

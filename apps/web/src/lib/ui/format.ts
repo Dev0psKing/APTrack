@@ -36,20 +36,20 @@ const DATE_TIME_LONG = new Intl.DateTimeFormat("en-GB", {
   timeZoneName: "short",
 });
 
-const EM_DASH = "\u2014";
+const MISSING_DATE = "\u2013";
 
 export function formatDate(iso: string | null | undefined): string {
-  if (!iso) return EM_DASH;
+  if (!iso) return MISSING_DATE;
   return DATE.format(new Date(iso));
 }
 
 export function formatDateTime(iso: string | null | undefined): string {
-  if (!iso) return EM_DASH;
+  if (!iso) return MISSING_DATE;
   return DATE_TIME.format(new Date(iso));
 }
 
 export function formatTimestamp(iso: string | null | undefined): string {
-  if (!iso) return EM_DASH;
+  if (!iso) return MISSING_DATE;
   return DATE_TIME_LONG.format(new Date(iso));
 }
 
