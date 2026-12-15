@@ -280,6 +280,40 @@ Awards are trimmed and compared case-insensitively. An unknown award produces th
 A teaching window shorter than 365 days produces `TEACHING_WINDOW_TOO_SHORT` **and** the criterion is
 not met. A warning never rescues a gap.
 
+#### Qualification level (derived, not authoritative)
+
+`staff_qualifications.level` is an integer derived from `award` when a verified qualification is
+written. `award` remains the source of truth; `level` exists only so the accreditation readiness query
+can count qualifications without re-parsing text. It is never accepted as input and never updated on
+its own.
+
+<!-- Canonical awards only. AWARD_RANKS in src/lib/policy/internal.ts has no long-form entries; the
+verifying human corrects the award during verification. -->
+
+| `level` | Awards |
+|---|---|
+| 0 | Certificate, Diploma |
+| 1 | BSc, BEng, BTech, BA |
+| 2 | MSc, MEng, MA, MBA, MPhil |
+| 3 | PhD, DSc, DBA, EdD |
+
+Levels 1 to 3 are identical to "Qualification ranks" above. Level 0 is added for sub-degree awards,
+which the promotion evaluator continues to treat as unrankable. Professorship is a rank, not a
+qualification: it is tracked in `staff_records.current_rank` and is never `level = 4`.
+
+Rules:
+
+- `level` is set only by `promote_extraction_to_staff()` or the bounded seed exception in
+  `docs/ai-extraction-contract.md`. No other write path exists.
+- An award outside the table produces `level = NULL` and `QUALIFICATION_UNKNOWN`; it never counts
+  toward readiness.
+- A long-form award is corrected to its canonical form during verification. Promotion stores the
+  corrected value. An uncorrected long-form award yields `level = NULL`.
+- Accreditation readiness counts a PhD only when `verified = true` and `level >= 3`.
+- Seeded qualifications are unverified with `level = NULL` by default.
+- Readiness tests use the records produced under the seed exception. No test inserts a verified
+  qualification directly.
+
 ### Determinism
 
 - `asOf` is injected. `Date.now()`, `new Date()` without arguments, and timezone reads are forbidden.

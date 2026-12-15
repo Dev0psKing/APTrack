@@ -329,6 +329,38 @@ scoped reader would compute `lag()` over a partial sequence and report false mis
 | `application.approved` | The Central Admin records the terminal decision. |
 | `policy_version.activated` | A policy version becomes the active version. |
 | `institution_config.updated` | Institution configuration or branding changes. |
+| `staff_programme.assigned` | A staff member is assigned to a programme. |
+| `staff_programme.unassigned` | A staff member's programme assignment ends. |
+| `programme_benchmark.created` | A new programme benchmark version is created. |
+| `programme.benchmark_repointed` | A programme is moved to a different benchmark version. |
+| `staff_qualification.seed_verified` | The demo seed marks a qualification verified under the bounded seed exception. |
+
+<!-- PROPOSED: programme.benchmark_repointed and staff_qualification.seed_verified are required by the
+repoint and seed-exception text in this diff. Approve them with the other three, or remove all five. -->
+
+### Canonical content and immutability
+
+| Action | Trigger | Canonical content | Immutability |
+|---|---|---|---|
+| `staff_programme.assigned` | `assign_staff_to_programme()` | `{staff_id, programme_id, role, teaching_load, assigned_by}` | Append-only. No update or delete. |
+| `staff_programme.unassigned` | `unassign_staff_from_programme()` | `{staff_id, programme_id, role, unassigned_by, reason}` | Append-only. No update or delete. |
+| `programme_benchmark.created` | `create_programme_benchmark()` | `{institution_id, version, phd_pct_min, senior_lecturer_ratio_min, source_ref, created_by}` | Append-only. Benchmarks are immutable after creation. |
+| `programme.benchmark_repointed` | `repoint_programme_benchmark()` | `{programme_id, from_version, to_version, repointed_by}` | Append-only. The programme row changes; the audit row never does. |
+| `staff_qualification.seed_verified` | Demo seed only | `{staff_id, qualification_id, award, level, verified_by, verification_note}` | Append-only. Removed with the seed exception. |
+
+`assigned_by`, `unassigned_by`, `created_by`, `repointed_by` and `verified_by` are the audit actor and
+must equal `audit_events.actor_id`. They are not independent inputs.
+
+Programme benchmarks follow the policy version immutability pattern. A `programme_benchmarks` row is
+never updated. To change a threshold, create a new version row and repoint each programme through
+`repoint_programme_benchmark()`. Historical readiness figures remain tied to the benchmark version that
+produced them.
+
+<!-- get_programme_readiness(p_institution_id): accepts the claim-derived id for transport, then raises
+TENANT_MISMATCH unless it equals public.current_institution_id(). The denominator is COUNT(spa.id), not
+COUNT(*). A programme with no assignments returns NULL percentages and emits gap code STAFFING.EMPTY
+with the message "No core staff assigned". Ratio gaps use PHD.RATIO and SL.RATIO. An empty programme
+is not a compliance failure. -->
 
 ### Function signature (fixed)
 

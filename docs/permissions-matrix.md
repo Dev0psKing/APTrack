@@ -42,6 +42,12 @@ Claims are written only by the Supabase custom access token hook. No client can 
 | `staff_records` | Update (administrative) | Yes (dept) | No | Yes (inst) | `end_date`, `status` and `supervisor_id` only. Enforced by `update_staff_record_admin()`. |
 | `staff_records` | Update (canonical) | No | No | Yes (inst) | Rank, qualifications, appointments. Only the Central Admin, and only from a verified extraction via `promote_extraction_to_staff()`. HoD never edits canonical fields. |
 | `staff_records` | Delete | No | No | No | No role has DELETE. A record is closed with `end_date`, never removed. |
+| `programmes` | Read | Yes (dept) | No | Yes (inst) | Seeded reference data. HoD reads only programmes in their own department. No user write path. |
+| `staff_programme_assignments` | Read | Yes (inst) | Yes (own) | Yes (inst) | HoD reads every assignment in the institution. Faculty reads only their own, resolved through `staff_records.user_id = auth.uid()`, never `staff_programme_assignments.staff_id = auth.uid()`. |
+| `staff_programme_assignments` | Create / Update | Yes (dept) | No | Yes (inst) | RPC only. HoD may assign within their own department, or assign their own department's staff to any programme. A repeat call upserts on `(staff_id, programme_id, role)` and updates `teaching_load`. Tenant and actor come from claims, never arguments. Audited as `staff_programme.assigned`. |
+| `staff_programme_assignments` | Delete | No | No | No | No hard delete. End an assignment with `unassign_staff_from_programme()`, audited as `staff_programme.unassigned`. |
+| `programme_benchmarks` | Read | Yes (inst) | No | Yes (inst) | Versioned reference data. Immutable once created. |
+| `programme_benchmarks` | Create | No | No | Yes (inst) | New row per version, never updated in place. Tenant comes from `current_institution_id()`, never a parameter. Repoint a programme with `repoint_programme_benchmark()`, audited as `programme.benchmark_repointed`. |
 | `promotion_applications` | Create | Yes (dept) | Yes (own) | Yes (inst) | Faculty creates own application. HoD creates on behalf of department staff. |
 | `promotion_applications` | Read | Yes (dept) | Yes (own) | Yes (inst) | Faculty cannot read another applicant's case. |
 | `promotion_applications` | Update (draft) | Yes (dept) | Yes (own) | Yes (inst) | Only while `status = 'draft'`. Calls `update_promotion_draft()` to replace the `data` JSON object. Audited as `application.draft_updated`. Submitted applications are immutable except review fields. |

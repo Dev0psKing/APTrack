@@ -344,3 +344,33 @@ Additional rules:
   `verify_document_extraction`; verification writes exactly one audit event; a cross-tenant extraction
   id returns `false`.
 - E2E: acceptance steps 3 to 6 in `docs/mvp-acceptance-criteria.md`.
+
+## Seed Data Verification Exception
+
+The local demo seed may create pre-verified qualifications. This is the only path that marks a
+qualification verified without a live human verification action. It exists so the accreditation
+dashboard has a countable PhD on Demo Day.
+
+<!-- Actor corrected from the brief's demo-hod-001: the matrix grants canonical qualification writes
+to Central Admin only. -->
+
+Conditions:
+
+- **Actor.** The resolved `auth.users` id for `admin@a.test`, the Tenant A Central Admin. The seed
+  never inserts into `auth.users`; it resolves the account and fails if the account is absent. A HoD
+  cannot be the actor: canonical qualification writes are Central Admin only
+  (`docs/permissions-matrix.md`, `staff_records` Update (canonical)).
+- **Timestamp.** Fixed at `2026-12-15T00:00:00Z` so the seed is reproducible.
+- **Scope.** At most three qualifications across all seeded staff.
+- **Label.** Every affected row carries
+  `verification_note = 'SYNTHETIC SEED - NOT REAL VERIFICATION'`.
+- **Audit.** The seed appends `staff_qualification.seed_verified` with the same actor and the
+  qualification id, award and level. It does not emit `extraction.verified`: no extraction was
+  verified.
+- **Award.** The row uses a canonical award from the "Qualification level" table in
+  `docs/policy-format.md` (`PhD`, not `Doctor of Philosophy`). A long-form award yields `level = NULL`
+  and does not count.
+
+This exception is limited to the local demo seed. It is removed when the demo tenant seed is retired
+and must never be enabled in a deployed environment. Every other seeded qualification stays
+`verified = false` with `level = NULL`.
