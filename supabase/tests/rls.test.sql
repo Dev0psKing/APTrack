@@ -139,6 +139,40 @@ insert into public.staff_appointments (
   ('b4000000-0000-4000-8000-000000000001', '22222222-2222-4222-8222-222222222222',
    'b2000000-0000-4000-8000-000000000001', 'Lecturer', '2020-01-01');
 
+insert into public.programme_benchmarks (
+  id, institution_id, version, phd_pct_min, senior_lecturer_ratio_min,
+  source_ref, created_by
+) values
+  ('a9000000-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111',
+   'rls-a-v1', 60.00, 50.00,
+   '{"document":"SYNTHETIC-MVP-2026-12 - NOT REAL NUC CRITERIA","version":"rls-a-v1","section":"RLS fixture"}'::jsonb,
+   'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  ('b9000000-0000-4000-8000-000000000001', '22222222-2222-4222-8222-222222222222',
+   'rls-b-v1', 60.00, 50.00,
+   '{"document":"SYNTHETIC-MVP-2026-12 - NOT REAL NUC CRITERIA","version":"rls-b-v1","section":"RLS fixture"}'::jsonb,
+   'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+
+insert into public.programmes (
+  id, institution_id, department_id, code, name, level,
+  current_benchmark_version_id
+) values
+  ('aa000000-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111',
+   'a0000000-0000-4000-8000-000000000001', 'CS', 'BSc Computer Science',
+   'undergraduate', 'a9000000-0000-4000-8000-000000000001'),
+  ('ba000000-0000-4000-8000-000000000001', '22222222-2222-4222-8222-222222222222',
+   'b0000000-0000-4000-8000-000000000001', 'CS', 'BSc Computer Science',
+   'undergraduate', 'b9000000-0000-4000-8000-000000000001');
+
+insert into public.staff_programme_assignments (
+  id, institution_id, staff_id, programme_id, role, teaching_load, assigned_by
+) values
+  ('ac000000-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111',
+   'a2000000-0000-4000-8000-000000000001', 'aa000000-0000-4000-8000-000000000001',
+   'core', 12.00, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  ('bc000000-0000-4000-8000-000000000001', '22222222-2222-4222-8222-222222222222',
+   'b2000000-0000-4000-8000-000000000001', 'ba000000-0000-4000-8000-000000000001',
+   'core', 12.00, 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+
 insert into public.policy_versions (
   id, institution_id, version, effective_date, rank_transition, document, checksum, created_by
 ) values
@@ -357,13 +391,13 @@ select plan(
 -- ---------------------------------------------------------------------------
 select is(
   (select string_agg(table_name, ',' order by table_name) from rls_public_tables),
-  'audit_action_types,audit_chain_heads,audit_events,departments,document_extraction_cache,document_extractions,documents,institutions,policy_versions,promotion_applications,staff_appointments,staff_qualifications,staff_records,user_roles',
+  'audit_action_types,audit_chain_heads,audit_events,departments,document_extraction_cache,document_extractions,documents,institutions,policy_versions,programme_benchmarks,programmes,promotion_applications,staff_appointments,staff_programme_assignments,staff_qualifications,staff_records,user_roles',
   'public base table list matches the reviewed schema (new table requires a fixture and review)'
 );
 
 select is(
   (select string_agg(table_name, ',' order by table_name) from rls_tenant_tables),
-  'audit_chain_heads,audit_events,departments,document_extraction_cache,document_extractions,documents,policy_versions,promotion_applications,staff_appointments,staff_qualifications,staff_records,user_roles',
+  'audit_chain_heads,audit_events,departments,document_extraction_cache,document_extractions,documents,policy_versions,programme_benchmarks,programmes,promotion_applications,staff_appointments,staff_programme_assignments,staff_qualifications,staff_records,user_roles',
   'institution_id table list matches every tenant-owned table'
 );
 
