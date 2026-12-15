@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+/*
+ * Token bridge. The values themselves live in `src/lib/theme.ts` (ADR-002) and
+ * are emitted server-side by the root layout as `:root[data-theme=...]` blocks,
+ * so this file must never declare a colour. It only maps the emitted custom
+ * properties into Tailwind's namespace.
+ *
+ * `inline` is required: the utilities must reference `var(--bg)` at runtime so
+ * a theme switch repaints without a rebuild.
+ */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-ink: var(--text);
+  --color-ink-muted: var(--text-muted);
+  --color-line: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-text);
+  --color-focus: var(--focus-ring);
+  --color-sidebar: var(--sidebar-bg);
+  --color-sidebar-ink: var(--sidebar-text);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family:
+      ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+      Arial, "Noto Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /*
+   * ADR-002: the accreditation report prints on the light token set even when a
+   * dark session is active. The root layout re-emits the light values under a
+   * print media query, so nothing is duplicated here.
+   */
+  @media print {
+    html[data-theme="dark"] {
+      color-scheme: light;
+    }
+  }
+}
