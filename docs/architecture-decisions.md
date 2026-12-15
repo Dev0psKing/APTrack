@@ -335,8 +335,11 @@ scoped reader would compute `lag()` over a partial sequence and report false mis
 | `programme.benchmark_repointed` | A programme is moved to a different benchmark version. |
 | `staff_qualification.seed_verified` | The demo seed marks a qualification verified under the bounded seed exception. |
 
-<!-- PROPOSED: programme.benchmark_repointed and staff_qualification.seed_verified are required by the
-repoint and seed-exception text in this diff. Approve them with the other three, or remove all five. -->
+<!-- APPROVED 2026-12-16 by the Integration Owner. Actions: staff_programme.assigned,
+staff_programme.unassigned, programme_benchmark.created, programme.benchmark_repointed,
+staff_qualification.seed_verified. Implemented in migrations 20261215_121000_programmes.sql and
+20261215_121100_programme_rpcs.sql, with staff_qualification.seed_verified emitted by
+supabase/seed.sql. Validated by supabase/tests/programmes.test.sql. -->
 
 ### Canonical content and immutability
 
