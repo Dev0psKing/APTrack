@@ -78,12 +78,24 @@ A file that does not match a row above is unowned. Stop and ask before creating 
 
 ## Branch strategy
 
-- Work happens on `feat/[agent]-[module]`, for example `feat/db-audit-chain`,
-  `feat/backend-policy-evaluator`, `feat/frontend-extraction-queue`, `feat/qa-vertical-slice`.
-- All feature branches target `develop`. Pull requests are squash-merged.
+Two lanes, split by blast radius rather than by who wrote the code.
+
+**Direct lane, application source.** Commits touching `src/**`, `supabase/tests/**`, `fixtures/**`,
+`e2e/**` or `tests/**` may be pushed straight to `develop`. The condition is that `pnpm lint` and
+`pnpm typecheck` pass and each commit is one module.
+
+**Review lane, contracts and shared configuration.** Changes to `docs/**`, `AGENTS.md`,
+`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `supabase/migrations/**`,
+`supabase/config.toml`, `drizzle/**`, `drizzle.config.ts`, `next.config.ts`, `tsconfig.json`,
+`postcss.config.mjs`, `playwright.config.ts`, `vitest.config.ts` or `.github/**` go on a branch and
+need a pull request.
+
+- Branches are named for the lane: `feat/[agent]-[module]`, `chore/deps-<name>`, `contract/<name>`.
 - **No direct commits to `main`.** `main` receives release pull requests from `develop` only.
-- Rebase on `develop` before opening a PR. Do not merge `develop` into a feature branch.
-- One module per branch. A branch that touches two ownership areas is split before review.
+- Review-lane branches squash-merge into `develop`. Direct-lane commits land individually, so
+  `git revert <sha>` stays surgical.
+- Rebase on `develop` before opening a pull request. Do not merge `develop` into a branch.
+- A review-lane branch that touches two ownership areas is split before review.
 
 ## Test commands
 
@@ -110,8 +122,12 @@ The Integration Owner owns `package.json`, the lockfile, shared configuration an
 
 ## PR review requirement
 
-- Every PR requires approval from the Integration Owner.
-- **No self-merge.** The author never approves or merges their own PR.
+This section governs the review lane only. Direct-lane commits are not pull requests and are not
+subject to it.
+
+- Review-lane pull requests require approval from the Integration Owner.
+- **No self-merge on the review lane.** An agent that authors a review-lane pull request does not
+  approve or merge it.
 - A PR description states: module, contract files read, tests run, and any contract gap encountered.
 - A PR that changes a contract file also requires explicit Team Lead approval and a `contract:` commit
   prefix.
