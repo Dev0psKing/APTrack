@@ -1,5 +1,5 @@
 -- =============================================================================
--- 20261215_120300_policy_versions.sql
+-- 20261215120300_policy_versions.sql
 --
 -- Purpose
 --   Versioned, immutable promotion policy documents. A policy is data, never

@@ -1,5 +1,5 @@
 -- =============================================================================
--- 20261215_120000_tenancy_foundation.sql
+-- 20261215120000_tenancy_foundation.sql
 --
 -- Purpose
 --   Tenancy foundation: the claim helpers every policy calls, the tenant
@@ -22,7 +22,7 @@
 --      assignment goes through public.assign_user_role(), which re-checks the
 --      caller's role, institution and the self-escalation ban.
 --   4. `institutions` and `departments` are read-only for every user role.
---      Configuration writes arrive in 20261215_120700_institution_config.sql.
+--      Configuration writes arrive in 20261215120700_institution_config.sql.
 --
 -- Rollback (not auto-executed; destructive, back up first)
 --   begin;

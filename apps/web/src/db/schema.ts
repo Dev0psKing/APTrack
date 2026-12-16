@@ -47,7 +47,7 @@ export const promotionApplicationReferenceSeq = pgSequence(
 );
 
 // ---------------------------------------------------------------------------
-// Tenancy foundation (20261215_120000_tenancy_foundation.sql)
+// Tenancy foundation (20261215120000_tenancy_foundation.sql)
 // ---------------------------------------------------------------------------
 
 export const institutions = pgTable(
@@ -145,7 +145,7 @@ export const userRoles = pgTable(
 );
 
 // ---------------------------------------------------------------------------
-// Staff domain (20261215_120200_staff_domain.sql)
+// Staff domain (20261215120200_staff_domain.sql)
 // ---------------------------------------------------------------------------
 
 export const staffRecords = pgTable(
@@ -336,7 +336,7 @@ export const staffAppointments = pgTable(
 );
 
 // ---------------------------------------------------------------------------
-// Programme intelligence (20261215_121000_programmes.sql)
+// Programme intelligence (20261215121000_programmes.sql)
 // ---------------------------------------------------------------------------
 
 export const programmeBenchmarks = pgTable(
@@ -503,7 +503,7 @@ export const staffProgrammeAssignments = pgTable(
 );
 
 // ---------------------------------------------------------------------------
-// Policy versions (20261215_120300_policy_versions.sql)
+// Policy versions (20261215120300_policy_versions.sql)
 // ---------------------------------------------------------------------------
 
 export const policyVersions = pgTable(
@@ -553,7 +553,7 @@ export const policyVersions = pgTable(
 );
 
 // ---------------------------------------------------------------------------
-// Promotion applications (20261215_120400_promotion_applications.sql)
+// Promotion applications (20261215120400_promotion_applications.sql)
 // ---------------------------------------------------------------------------
 
 export const promotionApplications = pgTable(
@@ -657,7 +657,7 @@ export const promotionApplications = pgTable(
 );
 
 // ---------------------------------------------------------------------------
-// Documents (20261215_120500_documents.sql)
+// Documents (20261215120500_documents.sql)
 // ---------------------------------------------------------------------------
 
 export const documents = pgTable(
@@ -722,7 +722,7 @@ export const documents = pgTable(
 );
 
 // ---------------------------------------------------------------------------
-// AI extraction staging and cache (20261215_120600_extractions.sql)
+// AI extraction staging and cache (20261215120600_extractions.sql)
 // ---------------------------------------------------------------------------
 
 export const documentExtractions = pgTable(
@@ -815,7 +815,7 @@ export const documentExtractionCache = pgTable(
 );
 
 // ---------------------------------------------------------------------------
-// Tamper-evident audit log (20261215_120100_audit_chain.sql)
+// Tamper-evident audit log (20261215120100_audit_chain.sql)
 // ---------------------------------------------------------------------------
 
 export const auditActionTypes = pgTable("audit_action_types", {

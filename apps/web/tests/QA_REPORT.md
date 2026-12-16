@@ -21,7 +21,7 @@ Actions, extraction client, or signed-URL handler. All app pages read
 `src/lib/ui/demo-data.ts` and report missing handlers instead of writing. Database-backed acceptance
 criteria are therefore blocked, not passed. The draft-update gap in
 `supabase/tests/permissions.test.sql` is resolved by
-`supabase/migrations/20261215_120900_promotion_draft_update.sql`, and all six SQL suites pass under
+`supabase/migrations/20261215120900_promotion_draft_update.sql`, and all six SQL suites pass under
 local psql validation with the pgTAP-compatible shim; the local `pnpm test:db` command has still not
 been run because a Docker/Supabase stack is unavailable in this environment.
 
@@ -73,7 +73,7 @@ Supabase Postgres with the real pgtap extension remains the authoritative gate.
 
 ### Resolved draft-update gap (D6)
 
-The contract/implementation gap is closed. `supabase/migrations/20261215_120900_promotion_draft_update.sql`
+The contract/implementation gap is closed. `supabase/migrations/20261215120900_promotion_draft_update.sql`
 adds the object-constrained `data` JSON payload column to `promotion_applications`, enumerates
 `application.draft_updated` in `audit_action_types`, and defines the authenticated
 `update_promotion_draft(uuid, jsonb)` SECURITY DEFINER RPC with scope/status checks and an atomic
@@ -208,7 +208,7 @@ above.
 | D3 | Frontend Agent | Medium | **Fixed** | Failed approval alert rendered outside the still-open modal. The alert now renders inside the modal footer while open and as the panel alert after closing, with exactly one alert in the DOM at a time; E2E checks both states. |
 | D4 | Frontend Agent | Low | **Fixed** | `notConnected` produced "Recording a approve decision". Wording is now `Recording the approval decision` / `Recording the return decision`; E2E matches both. |
 | D5 | Frontend Agent | Low | **Fixed** | `flag-resolution-dialog.tsx` kept stale validation errors until the next submit. Changing a decision/value/reason now clears the affected errors immediately; E2E asserts each clearing step. |
-| D6 | DB Agent | High | **Fixed** | `permissions.test.sql` failed 3 Update (draft) assertions for `hod`, `faculty`, and `central_admin`. Added migration `20261215_120900_promotion_draft_update.sql` (`data` payload, `application.draft_updated` action, `update_promotion_draft()` RPC) with matching contract/schema/test updates; all 164 permission assertions pass locally. |
+| D6 | DB Agent | High | **Fixed** | `permissions.test.sql` failed 3 Update (draft) assertions for `hod`, `faculty`, and `central_admin`. Added migration `20261215120900_promotion_draft_update.sql` (`data` payload, `application.draft_updated` action, `update_promotion_draft()` RPC) with matching contract/schema/test updates; all 164 permission assertions pass locally. |
 
 ## Blocked acceptance criteria and what is missing
 

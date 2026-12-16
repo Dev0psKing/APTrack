@@ -8,7 +8,7 @@
 --   recomputation views.
 --
 -- Source of truth
---   supabase/migrations/20261215_120100_audit_chain.sql is the applied source
+--   supabase/migrations/20261215120100_audit_chain.sql is the applied source
 --   of truth. This file mirrors that migration's objects, function signatures,
 --   hash input tuple, privileges and policies so a reviewer can inspect the
 --   audit core as one self-contained unit. If the two ever disagree, the

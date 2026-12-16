@@ -1,5 +1,5 @@
 -- =============================================================================
--- 20261215_121100_programme_rpcs.sql
+-- 20261215121100_programme_rpcs.sql
 --
 -- Purpose
 --   The only write paths for programme intelligence, plus the readiness read

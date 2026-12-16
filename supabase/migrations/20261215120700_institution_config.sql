@@ -1,5 +1,5 @@
 -- =============================================================================
--- 20261215_120700_institution_config.sql
+-- 20261215120700_institution_config.sql
 --
 -- Purpose
 --   Tenant configuration surface for branding, default theme and the

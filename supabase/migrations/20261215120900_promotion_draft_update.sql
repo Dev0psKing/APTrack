@@ -1,5 +1,5 @@
 -- =============================================================================
--- 20261215_120900_promotion_draft_update.sql
+-- 20261215120900_promotion_draft_update.sql
 --
 -- Purpose
 --   Complete the draft-update path promised by

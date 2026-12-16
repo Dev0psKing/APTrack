@@ -1,5 +1,5 @@
 -- =============================================================================
--- 20261215_120200_staff_domain.sql
+-- 20261215120200_staff_domain.sql
 --
 -- Purpose
 --   The staff domain: staff_records, staff_qualifications, staff_appointments,

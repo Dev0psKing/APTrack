@@ -337,8 +337,8 @@ scoped reader would compute `lag()` over a partial sequence and report false mis
 
 <!-- APPROVED 2026-12-16 by the Integration Owner. Actions: staff_programme.assigned,
 staff_programme.unassigned, programme_benchmark.created, programme.benchmark_repointed,
-staff_qualification.seed_verified. Implemented in migrations 20261215_121000_programmes.sql and
-20261215_121100_programme_rpcs.sql, with staff_qualification.seed_verified emitted by
+staff_qualification.seed_verified. Implemented in migrations 20261215121000_programmes.sql and
+20261215121100_programme_rpcs.sql, with staff_qualification.seed_verified emitted by
 supabase/seed.sql. Validated by supabase/tests/programmes.test.sql. -->
 
 ### Canonical content and immutability

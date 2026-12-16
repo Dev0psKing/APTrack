@@ -1,5 +1,5 @@
 -- =============================================================================
--- 20261215_120400_promotion_applications.sql
+-- 20261215120400_promotion_applications.sql
 --
 -- Purpose
 --   Promotion applications for the MVP's single academic transition

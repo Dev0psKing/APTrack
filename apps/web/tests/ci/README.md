@@ -38,7 +38,7 @@ requests:
 - `quality`: expected green on the current tree (266 Vitest tests and the policy coverage gate pass).
 - `database`: expected green on the current tree. The former three failures for
   `promotion_applications` Update (draft) are resolved by
-  `supabase/migrations/20261215_120900_promotion_draft_update.sql` and the matching contract/test
+  `supabase/migrations/20261215120900_promotion_draft_update.sql` and the matching contract/test
   updates; all six suites pass under the local pgTAP-compatible shim (including 164/164
   `permissions` and 47/47 `audit` with 15 actions). No assertions are excluded, filtered, or
   allowlisted. This job still needs Docker and network access to pull the local Supabase images;

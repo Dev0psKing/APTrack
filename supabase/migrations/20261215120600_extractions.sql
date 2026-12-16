@@ -1,5 +1,5 @@
 -- =============================================================================
--- 20261215_120600_extractions.sql
+-- 20261215120600_extractions.sql
 --
 -- Purpose
 --   AI extraction staging: `document_extractions` (advisory model output),

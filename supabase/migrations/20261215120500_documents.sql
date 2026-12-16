@@ -1,5 +1,5 @@
 -- =============================================================================
--- 20261215_120500_documents.sql
+-- 20261215120500_documents.sql
 --
 -- Purpose
 --   Evidence documents attached to promotion applications, their private

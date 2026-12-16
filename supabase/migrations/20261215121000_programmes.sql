@@ -1,5 +1,5 @@
 -- =============================================================================
--- 20261215_121000_programmes.sql
+-- 20261215121000_programmes.sql
 --
 -- Purpose
 --   Programme intelligence schema: versioned synthetic benchmarks, programmes
@@ -23,7 +23,7 @@
 --      it, and no function writes it. `award` remains the source of truth.
 --   3. Both programme tables are tenant-owned and FORCE RLS. `authenticated`
 --      holds SELECT only; writes go through the SECURITY DEFINER functions in
---      20261215_121100_programme_rpcs.sql.
+--      20261215121100_programme_rpcs.sql.
 --   4. The benchmark label is enforced in the table check, not only in the seed,
 --      so a future agent cannot quietly introduce a real NUC threshold set.
 --   5. The audit vocabulary grows by five actions. They are inserted here
@@ -49,7 +49,7 @@
 --     'staff_qualification.seed_verified'
 --   );
 --   commit;
---   Drop the RPCs from 20261215_121100_programme_rpcs.sql first.
+--   Drop the RPCs from 20261215121100_programme_rpcs.sql first.
 -- =============================================================================
 
 begin;

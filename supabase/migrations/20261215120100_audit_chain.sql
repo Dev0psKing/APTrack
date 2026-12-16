@@ -1,5 +1,5 @@
 -- =============================================================================
--- 20261215_120100_audit_chain.sql
+-- 20261215120100_audit_chain.sql
 --
 -- Purpose
 --   The tamper-evident audit log: the enumerated action vocabulary, the chain

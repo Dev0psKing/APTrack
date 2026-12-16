@@ -1,9 +1,9 @@
 -- =============================================================================
--- 20261215_120800_staff_read_policy_hardening.sql
+-- 20261215120800_staff_read_policy_hardening.sql
 --
 -- Purpose
 --   Restore the literal cross-cutting predicate required by the permissions
---   matrix on the two child staff tables. 20261215_120200_staff_domain.sql
+--   matrix on the two child staff tables. 20261215120200_staff_domain.sql
 --   scoped staff_qualifications_read and staff_appointments_read only through an
 --   EXISTS subquery over staff_records. That was safe in practice because the
 --   subquery is itself subject to staff_records RLS, but docs/permissions-
