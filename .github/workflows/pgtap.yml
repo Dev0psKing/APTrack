@@ -25,10 +25,42 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Start local database (migrations only, no demo seed)
+      - name: Start local Supabase stack (migrations, no demo seed)
         env:
+          # seed.sql resolves six auth.users rows and raises if they are absent,
+          # and those accounts are created through GoTrue after the stack is up.
+          # Seeding therefore has to be a separate, ordered step.
           SUPABASE_DB_SEED_ENABLED: "false"
-        run: pnpm exec supabase db start
+        run: pnpm exec supabase start
+      - name: Provision demo auth accounts and seed demo data
+        run: |
+          set -euo pipefail
+          pnpm exec supabase status -o env > supabase.env
+          set -a
+          . ./supabase.env
+          set +a
+          if [ -z "${API_URL:-}" ] || [ -z "${SERVICE_ROLE_KEY:-}" ]; then
+            echo "::error::supabase status did not expose API_URL and SERVICE_ROLE_KEY"
+            cat supabase.env
+            exit 1
+          fi
+          export SUPABASE_URL="$API_URL"
+          export SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
+          export PGHOST=127.0.0.1 PGPORT=54322 PGUSER=postgres PGDATABASE=postgres
+          export PGPASSWORD=postgres
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq postgresql-client
+          fi
+          pnpm db:seed
+          # psql -f continues past errors unless ON_ERROR_STOP is set, so assert
+          # the seed actually landed before the suites read its rows.
+          seeded=$(psql -tAc "select count(*) from public.staff_records")
+          if [ "${seeded:-0}" -lt 4 ]; then
+            echo "::error::demo seed did not apply (staff_records=$seeded)"
+            exit 1
+          fi
+          echo "demo seed applied (staff_records=$seeded)"
       - name: Run pgTAP suites
         run: pnpm test:db
 
