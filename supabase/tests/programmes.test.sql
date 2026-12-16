@@ -662,7 +662,7 @@ select ok(
 
 select is(
   (
-    select string_agg(action, ',' order by action)
+    select string_agg(action, ',' order by action collate "C")
     from public.audit_action_types
     where action in (
       'staff_programme.assigned',
