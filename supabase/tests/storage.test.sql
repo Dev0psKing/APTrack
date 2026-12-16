@@ -16,8 +16,9 @@
 --       non-deleted documents row uploaded by the caller; foreign-institution
 --       paths, arbitrary paths with no documents row and another user's path
 --       are rejected;
---     * UPDATE and DELETE attempts by an authenticated user affect zero rows
---       and leave the stored object unchanged.
+--     * UPDATE attempts by an authenticated user affect zero rows and DELETE is
+--       refused at the privilege layer (42501); either way the stored object is
+--       unchanged.
 --
 -- Contracts
 --   docs/permissions-matrix.md  documents rows, cross-cutting rules 6 and 8
@@ -453,6 +454,12 @@ select is(
 -- ---------------------------------------------------------------------------
 -- 5. No UPDATE or DELETE policy: overwrite and delete affect zero rows
 -- ---------------------------------------------------------------------------
+-- UPDATE is refused by the absent policy (authenticated holds the privilege).
+-- DELETE is refused one layer earlier: the storage service withholds the
+-- privilege on storage.objects from authenticated, so the attempt raises 42501
+-- instead of matching zero rows. Both outcomes prove a user role cannot remove
+-- evidence; which one applies is a property of the platform's grants, not of
+-- this repository's policies, so the assertion accepts either.
 select is(
   (
     select format(
@@ -475,7 +482,7 @@ select is(
   'authenticated UPDATE attempts by Central Admin or Faculty affect zero storage objects'
 );
 
-select is(
+select ok(
   (
     select format(
       '%s:%s',
@@ -490,9 +497,8 @@ select is(
             where name = '99999999-9999-4999-8999-999999999999/9a600000-0000-4000-8000-000000000001/9a700000-0000-4000-8000-000000000001.pdf'$sql$
       )
     )
-  ),
-  'rows:0:rows:0',
-  'authenticated DELETE attempts by Central Admin or Faculty affect zero storage objects'
+  ) in ('rows:0:rows:0', 'err:42501:err:42501'),
+  'authenticated DELETE attempts by Central Admin or Faculty remove zero storage objects'
 );
 
 select is(
