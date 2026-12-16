@@ -17,7 +17,7 @@
     "test:e2e": "npm --prefix apps/web run test:e2e",
     "test:db": "supabase test db",
     "db:migrate": "supabase migration up",
-    "db:seed": "psql -f supabase/seed.sql"
+    "db:seed": "tsx scripts/seed-auth.ts && psql -f supabase/seed.sql"
   },
   "devDependencies": {
     "@supabase/supabase-js": "2.120.0",

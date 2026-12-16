@@ -227,14 +227,14 @@ Run these from the repository root. Root scripts delegate to the `@aptrack/web` 
 | `pnpm test:e2e` | Run the Playwright vertical slice against a production build on port 3123 using system Chrome. Run `pnpm build` first. |
 | `pnpm test:db` | Run the pgTAP suites with `supabase test db`. Requires Docker and a running local Supabase stack. |
 | `pnpm db:migrate` | Apply migrations with `supabase migration up`. |
-| `pnpm db:seed` | Apply `supabase/seed.sql` with `psql`. |
+| `pnpm db:seed` | Provision the six synthetic demo auth accounts with `scripts/seed-auth.ts` (requires `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`), then apply `supabase/seed.sql` with `psql`. |
 | `node apps/web/tests/coverage/run-policy-coverage.mjs` | Run the policy evaluator coverage gate with 100% thresholds for its two scoped files. |
 
 Direct workspace scripts are also available, for example `pnpm --filter @aptrack/web test` or `pnpm --filter @aptrack/web exec playwright test`.
 
 ### Database notes
 
-- `supabase/seed.sql` seeds two synthetic tenants: **Alheri University of Technology** (Tenant A) and **Bakare Institute of Technology** (Tenant B), with distinct policy thresholds, staff, applications and one flagged extraction fixture. It never inserts into `auth.users`. It resolves the six synthetic accounts (`admin@a.test`, `hod@a.test`, `faculty@a.test`, and the `@b.test` equivalents) by email and fails with an explicit message if any account is missing, so local auth users must be provisioned first.
+- `supabase/seed.sql` seeds two synthetic tenants: **Alheri University of Technology** (Tenant A) and **Bakare Institute of Technology** (Tenant B), with distinct policy thresholds, staff, applications and one flagged extraction fixture. It never inserts into `auth.users`. It resolves the six synthetic accounts (`admin@a.test`, `hod@a.test`, `faculty@a.test`, and the `@b.test` equivalents) by email and fails with an explicit message if any account is missing, so local auth users must be provisioned first. `pnpm db:seed` runs `scripts/seed-auth.ts` to create them through the Supabase Admin API before applying `supabase/seed.sql`.
 - The private storage bucket path is `{institution_id}/{application_id}/{document_id}.{ext}`. Uploads are limited to PDF, PNG or JPEG up to 20 MB, reads use 5-minute signed URLs, and deletes are soft deletes restricted to the uploader while the application is `draft` or `returned`.
 - `pnpm test:db` is the authoritative database gate. Local validation used a disposable cluster and shim only because Docker and local Supabase were unavailable in that environment; the QA report lists the exact manual steps needed to capture real Supabase evidence.
 
