@@ -17,14 +17,16 @@
     "test:e2e": "npm --prefix apps/web run test:e2e",
     "test:db": "supabase test db",
     "db:migrate": "supabase migration up",
-    "db:seed": "psql -f supabase/seed.sql"
+    "db:seed": "tsx scripts/seed-auth.ts && psql -f supabase/seed.sql"
   },
   "devDependencies": {
-    "supabase": "3.6.0"
+    "@supabase/supabase-js": "2.120.0",
+    "supabase": "3.6.0",
+    "tsx": "4.23.16"
   },
   "_versionVerification": {
     "verifiedAt": "2026-12-15",
     "method": "npm view <package> version for every entry, then npm install --package-lock-only with the full tree (clean resolve, zero peer errors).",
-    "notes": "typescript-eslint 8.76.0 declares typescript >=4.8.4 <6.1.0 and aborts at runtime on TypeScript 7.0.2, so it is not a dependency. Linting uses oxlint 1.98.0 with --nextjs-plugin, which parses TypeScript natively and needs no ESLint config file. Do not add typescript-eslint, eslint-config-next or ESLint until their TypeScript peer range includes 7.x. `supabase` is the CLI used by `pnpm test:db` (requires Docker); app dependencies live in apps/web/package.json."
+    "notes": "typescript-eslint 8.76.0 declares typescript >=4.8.4 <6.1.0 and aborts at runtime on TypeScript 7.0.2, so it is not a dependency. Linting uses oxlint 1.98.0 with --nextjs-plugin, which parses TypeScript natively and needs no ESLint config file. Do not add typescript-eslint, eslint-config-next or ESLint until their TypeScript peer range includes 7.x. `supabase` is the CLI used by `pnpm test:db` (requires Docker); app dependencies live in apps/web/package.json. `@supabase/supabase-js` 2.120.0 and `tsx` 4.23.16 are root devDependencies for `scripts/seed-auth.ts` and match the versions already pinned and verified in apps/web/package.json."
   }
 }
