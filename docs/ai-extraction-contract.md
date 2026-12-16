@@ -224,7 +224,7 @@ runs in one transaction:
    `unreadable` never resolve passively; each needs an explicit override with a value.
 6. Recompute row status. `verified` when no field remains `mismatch` or `unreadable`; otherwise the row
    stays `flagged`.
-7. Set `verified_by = auth.uid()` and `verified_at = now()`.
+7. Set `verified_by = public.current_user_id()` and `verified_at = now()`.
 8. Call `append_audit_event` with `extraction.verified` when `overrides` is empty, otherwise
    `extraction.overridden`. `content` includes the extraction id, document id, the top-level reason and
    every override with its own reason.

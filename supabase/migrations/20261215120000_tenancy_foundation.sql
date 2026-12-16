@@ -95,6 +95,25 @@ as $function$
   select public.try_uuid(auth.jwt() -> 'app_metadata' ->> 'department_id');
 $function$;
 
+-- The user id is the one claim Supabase's auth.uid() casts without a guard:
+-- `request.jwt.claim.sub::uuid` raises 22P02 on a malformed token. ADR and
+-- permissions-matrix require a bad claim to match no row, never to raise, so
+-- policies read the subject through try_uuid like every other claim. Precedence
+-- mirrors auth.uid(): the per-claim GUC first, then the claims document.
+create or replace function public.current_user_id()
+returns uuid
+language sql
+stable
+set search_path = ''
+as $function$
+  select public.try_uuid(
+    coalesce(
+      nullif(current_setting('request.jwt.claim.sub', true), ''),
+      auth.jwt() ->> 'sub'
+    )
+  );
+$function$;
+
 -- The helpers call auth.jwt(), and a policy predicate is evaluated with the
 -- querying role's privileges, so `authenticated` must be able to resolve the
 -- auth schema. Supabase grants this by default; restating it here keeps the
@@ -106,11 +125,13 @@ revoke all on function public.try_uuid(text) from public, anon;
 revoke all on function public.current_institution_id() from public, anon;
 revoke all on function public.current_role() from public, anon;
 revoke all on function public.current_department_id() from public, anon;
+revoke all on function public.current_user_id() from public, anon;
 
 grant execute on function public.try_uuid(text) to authenticated;
 grant execute on function public.current_institution_id() to authenticated;
 grant execute on function public.current_role() to authenticated;
 grant execute on function public.current_department_id() to authenticated;
+grant execute on function public.current_user_id() to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- updated_at maintenance
@@ -266,7 +287,7 @@ create policy user_roles_read
   to authenticated
   using (
     institution_id = public.current_institution_id()
-    and (user_id = auth.uid() or public.current_role() = 'central_admin')
+    and (user_id = public.current_user_id() or public.current_role() = 'central_admin')
   );
 
 -- ---------------------------------------------------------------------------
@@ -310,7 +331,7 @@ begin
       using errcode = '22023';
   end if;
 
-  if p_user_id = auth.uid() then
+  if p_user_id = public.current_user_id() then
     raise exception 'a user may not change their own role assignment'
       using errcode = '42501';
   end if;

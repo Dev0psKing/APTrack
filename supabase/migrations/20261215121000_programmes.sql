@@ -247,7 +247,7 @@ create policy staff_programme_assignments_read
         select 1
         from public.staff_records s
         where s.id = staff_id
-          and s.user_id = auth.uid()
+          and s.user_id = public.current_user_id()
       )
     )
   );

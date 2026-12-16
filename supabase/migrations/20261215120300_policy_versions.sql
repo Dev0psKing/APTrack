@@ -219,7 +219,7 @@ begin
     raise exception 'caller has no institution claim' using errcode = '42501';
   end if;
 
-  if auth.uid() is null then
+  if public.current_user_id() is null then
     raise exception 'caller has no authenticated subject' using errcode = '42501';
   end if;
 
@@ -249,7 +249,7 @@ begin
   insert into public.policy_versions (
     institution_id, version, effective_date, rank_transition, document, created_by
   ) values (
-    v_institution_id, p_version, p_effective_date, p_rank_transition, p_document, auth.uid()
+    v_institution_id, p_version, p_effective_date, p_rank_transition, p_document, public.current_user_id()
   )
   returning * into v_row;
 
@@ -323,7 +323,7 @@ begin
 
   perform public.append_audit_event(
     v_institution_id,
-    auth.uid(),
+    public.current_user_id(),
     'policy_version.activated',
     'policy_version',
     v_row.id,

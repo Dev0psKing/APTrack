@@ -536,7 +536,7 @@ begin
       using errcode = '42501';
   end if;
 
-  if auth.uid() is null then
+  if public.current_user_id() is null then
     raise exception 'caller has no authenticated subject'
       using errcode = '42501';
   end if;
@@ -710,7 +710,7 @@ begin
   update public.document_extractions
   set fields = v_new_fields,
       status = v_new_status,
-      verified_by = auth.uid(),
+      verified_by = public.current_user_id(),
       verified_at = now()
   where id = v_row.id
   returning * into v_row;
@@ -723,7 +723,7 @@ begin
 
   perform public.append_audit_event(
     v_institution_id,
-    auth.uid(),
+    public.current_user_id(),
     v_audit_action,
     'document_extraction',
     v_row.id,
@@ -807,7 +807,7 @@ begin
       using errcode = '42501';
   end if;
 
-  if auth.uid() is null then
+  if public.current_user_id() is null then
     raise exception 'caller has no authenticated subject'
       using errcode = '42501';
   end if;
@@ -1011,7 +1011,7 @@ begin
       verified, verified_by, verified_at
     ) values (
       v_institution_id, v_staff.id, v_award, v_qual_institution, v_qual_year,
-      true, auth.uid(), now()
+      true, public.current_user_id(), now()
     );
   end if;
 
@@ -1029,7 +1029,7 @@ begin
 
   perform public.append_audit_event(
     v_institution_id,
-    auth.uid(),
+    public.current_user_id(),
     'staff_record.updated',
     'staff_record',
     v_row.id,

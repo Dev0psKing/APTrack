@@ -118,7 +118,7 @@ begin
       using errcode = '42501';
   end if;
 
-  if auth.uid() is null then
+  if public.current_user_id() is null then
     raise exception 'caller has no authenticated subject'
       using errcode = '42501';
   end if;
@@ -216,7 +216,7 @@ begin
 
   perform public.append_audit_event(
     v_institution_id,
-    auth.uid(),
+    public.current_user_id(),
     'institution_config.updated',
     'institution',
     v_institution_id,

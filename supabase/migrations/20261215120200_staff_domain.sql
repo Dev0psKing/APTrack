@@ -102,7 +102,7 @@ create policy staff_records_read
   using (
     institution_id = public.current_institution_id()
     and (
-      (public.current_role() = 'faculty' and user_id = auth.uid())
+      (public.current_role() = 'faculty' and user_id = public.current_user_id())
       or (public.current_role() = 'hod' and department_id = public.current_department_id())
       or public.current_role() = 'central_admin'
     )
@@ -261,7 +261,7 @@ begin
 
   perform public.append_audit_event(
     v_institution_id,
-    auth.uid(),
+    public.current_user_id(),
     'staff_record.created',
     'staff_record',
     v_row.id,
@@ -322,7 +322,7 @@ begin
       using errcode = '42501';
   end if;
 
-  if v_role = 'faculty' and v_existing.user_id is distinct from auth.uid() then
+  if v_role = 'faculty' and v_existing.user_id is distinct from public.current_user_id() then
     raise exception 'a faculty member may update only their own contact details'
       using errcode = '42501';
   end if;
@@ -417,7 +417,7 @@ begin
 
   perform public.append_audit_event(
     v_institution_id,
-    auth.uid(),
+    public.current_user_id(),
     'staff_record.updated',
     'staff_record',
     v_row.id,

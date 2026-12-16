@@ -27,7 +27,7 @@ Claims are written only by the Supabase custom access token hook. No client can 
 
 | Symbol | Meaning |
 |---|---|
-| `Yes (own)` | Only rows where `staff_records.user_id = auth.uid()`, the application belongs to the caller, or the document was uploaded by the caller. |
+| `Yes (own)` | Only rows where `staff_records.user_id = public.current_user_id()`, the application belongs to the caller, or the document was uploaded by the caller. |
 | `Yes (dept)` | Only rows where `department_id` equals the caller's `app_metadata.department_id`. |
 | `Yes (inst)` | Only rows where `institution_id` equals the caller's `app_metadata.institution_id`. |
 | `No` | Denied. No policy and no grant. Deny is the default for anything absent from this table. |
@@ -43,7 +43,7 @@ Claims are written only by the Supabase custom access token hook. No client can 
 | `staff_records` | Update (canonical) | No | No | Yes (inst) | Rank, qualifications, appointments. Only the Central Admin, and only from a verified extraction via `promote_extraction_to_staff()`. HoD never edits canonical fields. |
 | `staff_records` | Delete | No | No | No | No role has DELETE. A record is closed with `end_date`, never removed. |
 | `programmes` | Read | Yes (dept) | No | Yes (inst) | Seeded reference data. HoD reads only programmes in their own department. No user write path. |
-| `staff_programme_assignments` | Read | Yes (inst) | Yes (own) | Yes (inst) | HoD reads every assignment in the institution. Faculty reads only their own, resolved through `staff_records.user_id = auth.uid()`, never `staff_programme_assignments.staff_id = auth.uid()`. |
+| `staff_programme_assignments` | Read | Yes (inst) | Yes (own) | Yes (inst) | HoD reads every assignment in the institution. Faculty reads only their own, resolved through `staff_records.user_id = public.current_user_id()`, never `staff_programme_assignments.staff_id = public.current_user_id()`. |
 | `staff_programme_assignments` | Create / Update | Yes (dept) | No | Yes (inst) | RPC only. HoD may assign within their own department, or assign their own department's staff to any programme. A repeat call upserts on `(staff_id, programme_id, role)` and updates `teaching_load`. Tenant and actor come from claims, never arguments. Audited as `staff_programme.assigned`. |
 | `staff_programme_assignments` | Delete | No | No | No | No hard delete. End an assignment with `unassign_staff_from_programme()`, audited as `staff_programme.unassigned`. |
 | `programme_benchmarks` | Read | Yes (inst) | No | Yes (inst) | Versioned reference data. Immutable once created. |
@@ -90,7 +90,7 @@ workflow, where a different HoD reviews an application the applicant submitted.
 
 ## Helper functions
 
-Policies never parse raw claims inline. They call three stable helpers, which return `null` when a claim
+Policies never parse raw claims inline. They call four stable helpers, which return `null` when a claim
 is absent **or malformed**, so a bad claim matches no row instead of raising a cast error:
 
 ```sql
@@ -114,7 +114,21 @@ as $$ select nullif(auth.jwt() -> 'app_metadata' ->> 'role', '') $$;
 create or replace function public.current_department_id() returns uuid
 language sql stable
 as $$ select public.try_uuid(auth.jwt() -> 'app_metadata' ->> 'department_id') $$;
+
+create or replace function public.current_user_id() returns uuid
+language sql stable
+as $$ select public.try_uuid(
+  coalesce(
+    nullif(current_setting('request.jwt.claim.sub', true), ''),
+    auth.jwt() ->> 'sub'
+  )
+) $$;
 ```
+
+`current_user_id()` exists because Supabase's `auth.uid()` casts `request.jwt.claim.sub` to `uuid`
+without a guard, so a malformed subject raises 22P02 instead of matching no row. The helper mirrors
+`auth.uid()`'s precedence and routes the subject through `try_uuid`. Policies and `SECURITY DEFINER`
+functions read the caller through it, never through `auth.uid()` directly.
 
 They are `security invoker` (the default), read only the JWT, and never query a table, so they cannot
 leak data or recurse into RLS.

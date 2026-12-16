@@ -88,7 +88,7 @@ begin
     raise exception 'caller has no institution claim' using errcode = '42501';
   end if;
 
-  if auth.uid() is null then
+  if public.current_user_id() is null then
     raise exception 'caller has no authenticated subject' using errcode = '42501';
   end if;
 
@@ -121,7 +121,7 @@ begin
       using errcode = '42501';
   end if;
 
-  if v_role = 'faculty' and v_staff.user_id is distinct from auth.uid() then
+  if v_role = 'faculty' and v_staff.user_id is distinct from public.current_user_id() then
     raise exception 'a faculty member may update only their own application'
       using errcode = '42501';
   end if;
@@ -144,7 +144,7 @@ begin
 
   perform public.append_audit_event(
     v_institution_id,
-    auth.uid(),
+    public.current_user_id(),
     'application.draft_updated',
     'promotion_application',
     v_row.id,

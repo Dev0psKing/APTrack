@@ -80,7 +80,7 @@ begin
     raise exception 'caller has no institution claim' using errcode = '42501';
   end if;
 
-  if auth.uid() is null then
+  if public.current_user_id() is null then
     raise exception 'caller has no user identity' using errcode = '42501';
   end if;
 
@@ -124,12 +124,12 @@ begin
   insert into public.staff_programme_assignments (
     institution_id, staff_id, programme_id, role, teaching_load, assigned_by
   ) values (
-    v_institution_id, v_staff.id, v_programme.id, p_role, p_teaching_load, auth.uid()
+    v_institution_id, v_staff.id, v_programme.id, p_role, p_teaching_load, public.current_user_id()
   )
   on conflict (staff_id, programme_id, role) do update
     set teaching_load = excluded.teaching_load,
         assigned_at = now(),
-        assigned_by = auth.uid(),
+        assigned_by = public.current_user_id(),
         ended_at = null,
         ended_by = null,
         end_reason = null
@@ -137,7 +137,7 @@ begin
 
   perform public.append_audit_event(
     v_institution_id,
-    auth.uid(),
+    public.current_user_id(),
     'staff_programme.assigned',
     'staff_programme_assignment',
     v_row.id,
@@ -146,7 +146,7 @@ begin
       'programme_id', v_row.programme_id,
       'role', v_row.role,
       'teaching_load', v_row.teaching_load,
-      'assigned_by', auth.uid()
+      'assigned_by', public.current_user_id()
     )
   );
 
@@ -188,7 +188,7 @@ begin
     raise exception 'caller has no institution claim' using errcode = '42501';
   end if;
 
-  if auth.uid() is null then
+  if public.current_user_id() is null then
     raise exception 'caller has no user identity' using errcode = '42501';
   end if;
 
@@ -239,14 +239,14 @@ begin
 
   update public.staff_programme_assignments
   set ended_at = now(),
-      ended_by = auth.uid(),
+      ended_by = public.current_user_id(),
       end_reason = btrim(p_reason)
   where id = v_row.id
   returning * into v_row;
 
   perform public.append_audit_event(
     v_institution_id,
-    auth.uid(),
+    public.current_user_id(),
     'staff_programme.unassigned',
     'staff_programme_assignment',
     v_row.id,
@@ -254,7 +254,7 @@ begin
       'staff_id', v_row.staff_id,
       'programme_id', v_row.programme_id,
       'role', v_row.role,
-      'unassigned_by', auth.uid(),
+      'unassigned_by', public.current_user_id(),
       'reason', v_row.end_reason
     )
   );
@@ -295,7 +295,7 @@ begin
     raise exception 'caller has no institution claim' using errcode = '42501';
   end if;
 
-  if auth.uid() is null then
+  if public.current_user_id() is null then
     raise exception 'caller has no user identity' using errcode = '42501';
   end if;
 
@@ -320,13 +320,13 @@ begin
     source_ref, created_by
   ) values (
     v_institution_id, btrim(p_version), p_phd_pct_min,
-    p_senior_lecturer_ratio_min, p_source_ref, auth.uid()
+    p_senior_lecturer_ratio_min, p_source_ref, public.current_user_id()
   )
   returning * into v_row;
 
   perform public.append_audit_event(
     v_institution_id,
-    auth.uid(),
+    public.current_user_id(),
     'programme_benchmark.created',
     'programme_benchmark',
     v_row.id,
@@ -336,7 +336,7 @@ begin
       'phd_pct_min', v_row.phd_pct_min,
       'senior_lecturer_ratio_min', v_row.senior_lecturer_ratio_min,
       'source_ref', v_row.source_ref,
-      'created_by', auth.uid()
+      'created_by', public.current_user_id()
     )
   );
 
@@ -376,7 +376,7 @@ begin
     raise exception 'caller has no institution claim' using errcode = '42501';
   end if;
 
-  if auth.uid() is null then
+  if public.current_user_id() is null then
     raise exception 'caller has no user identity' using errcode = '42501';
   end if;
 
@@ -417,7 +417,7 @@ begin
 
   perform public.append_audit_event(
     v_institution_id,
-    auth.uid(),
+    public.current_user_id(),
     'programme.benchmark_repointed',
     'programme',
     v_programme.id,
@@ -425,7 +425,7 @@ begin
       'programme_id', v_programme.id,
       'from_version', v_old.version,
       'to_version', v_new.version,
-      'repointed_by', auth.uid()
+      'repointed_by', public.current_user_id()
     )
   );
 

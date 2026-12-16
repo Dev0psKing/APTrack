@@ -159,7 +159,7 @@ begin
     raise exception 'caller has no institution claim' using errcode = '42501';
   end if;
 
-  if auth.uid() is null then
+  if public.current_user_id() is null then
     raise exception 'caller has no authenticated subject' using errcode = '42501';
   end if;
 
@@ -203,7 +203,7 @@ begin
       using errcode = '42501';
   end if;
 
-  if v_role = 'faculty' and v_staff.user_id is distinct from auth.uid() then
+  if v_role = 'faculty' and v_staff.user_id is distinct from public.current_user_id() then
     raise exception 'a faculty member may attach documents only to their own application'
       using errcode = '42501';
   end if;
@@ -227,14 +227,14 @@ begin
     id, institution_id, application_id, uploaded_by, object_path,
     original_filename, mime_type, size_bytes, content_sha256
   ) values (
-    v_document_id, v_institution_id, v_application.id, auth.uid(), v_path,
+    v_document_id, v_institution_id, v_application.id, public.current_user_id(), v_path,
     v_filename, p_mime_type, p_size_bytes, v_sha256
   )
   returning * into v_row;
 
   perform public.append_audit_event(
     v_institution_id,
-    auth.uid(),
+    public.current_user_id(),
     'document.uploaded',
     'document',
     v_row.id,
@@ -298,7 +298,7 @@ begin
       using errcode = '42501';
   end if;
 
-  if v_doc.uploaded_by is distinct from auth.uid() then
+  if v_doc.uploaded_by is distinct from public.current_user_id() then
     raise exception 'only the uploader may soft-delete a document'
       using errcode = '42501';
   end if;
@@ -330,7 +330,7 @@ begin
 
   perform public.append_audit_event(
     v_institution_id,
-    auth.uid(),
+    public.current_user_id(),
     'document.soft_deleted',
     'document',
     v_row.id,
@@ -397,7 +397,7 @@ create policy storage_documents_insert
       from public.documents d
       where d.object_path = storage.objects.name
         and d.institution_id = public.current_institution_id()
-        and d.uploaded_by = auth.uid()
+        and d.uploaded_by = public.current_user_id()
         and d.deleted_at is null
     )
   );
