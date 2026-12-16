@@ -103,9 +103,14 @@ workspace package in `apps/web`.
 | `pnpm db:migrate` | Drizzle migrations applied to the local database. |
 | `pnpm db:seed` | Two tenants, staff, policies and extraction fixtures. |
 
-The gate for any push is `pnpm lint`, `pnpm typecheck` and `pnpm build`. The remaining commands are
-required once their suites exist. Today `test`, `test:db` and `test:e2e` cannot run, because the QA
-suites, the local database and Docker are all absent. That gap is tracked, not waived.
+The gate for any push is `pnpm lint`, `pnpm typecheck` and `pnpm build`. `pnpm test:db` is now
+enforced by CI as well: every push to `develop` and `main` runs two jobs from
+`.github/workflows/pgtap.yml`. `app-gates` executes the three push gates. `pgtap` boots the local
+Supabase stack with project seeding disabled, provisions the six synthetic demo auth accounts through
+GoTrue (`scripts/seed-auth.ts`), applies `supabase/seed.sql`, asserts the seed landed, then runs
+`supabase test db`. The **CI pgTAP Gate is implemented** and green on `develop`: seven suites, 592
+assertions. `pnpm test` passes locally (12 files, 266 tests) but is not yet a CI job. `pnpm test:e2e`
+still cannot run, because no seeded Playwright environment exists. That gap is tracked, not waived.
 
 ## Integration Owner
 
